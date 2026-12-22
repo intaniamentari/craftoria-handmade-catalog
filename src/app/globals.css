@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/* Light only (PRD 1.6): the dark: styles in Tremor's files never apply ("not all" matches no screen). */
+@custom-variant dark (@media not all);
+
+@theme {
+  /* The device's own font: San Francisco on iPhone and Mac, Segoe UI on Windows, Roboto on Android. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Apple text styles (Human Interface Guidelines): each Tailwind size points at one style,
+     iOS sizes on mobile, macOS sizes from 1024px. Values are set on :root below. */
+  --text-xs: var(--type-footnote);
+  --text-xs--line-height: var(--type-footnote-lh);
+  --text-xs--letter-spacing: var(--type-footnote-ls);
+  --text-sm: var(--type-body);
+  --text-sm--line-height: var(--type-body-lh);
+  --text-sm--letter-spacing: var(--type-body-ls);
+  --text-base: var(--type-body);
+  --text-base--line-height: var(--type-body-lh);
+  --text-base--letter-spacing: var(--type-body-ls);
+  --text-lg: var(--type-title3);
+  --text-lg--line-height: var(--type-title3-lh);
+  --text-lg--letter-spacing: var(--type-title3-ls);
+  --text-xl: var(--type-title2);
+  --text-xl--line-height: var(--type-title2-lh);
+  --text-xl--letter-spacing: var(--type-title2-ls);
+  --text-2xl: var(--type-title1);
+  --text-2xl--line-height: var(--type-title1-lh);
+  --text-2xl--letter-spacing: var(--type-title1-ls);
+  --text-3xl: var(--type-large-title);
+  --text-3xl--line-height: var(--type-large-title-lh);
+  --text-3xl--letter-spacing: var(--type-large-title-ls);
+
+  /* Craftoria pink, used wherever Tremor uses blue. 500 is #BB0C4A. */
+  --color-brand-50: #fdf2f6;
+  --color-brand-100: #fce7ef;
+  --color-brand-200: #f9cfe0;
+  --color-brand-300: #f4a6c4;
+  --color-brand-400: #e06b97;
+  --color-brand-500: #bb0c4a;
+  --color-brand-600: #a00a3f;
+  --color-brand-700: #850935;
+  --color-brand-800: #6b072b;
+  --color-brand-900: #520521;
+  --color-brand-950: #33030f;
+
+  /* Tremor's animations, from its Next.js setup guide. */
+  --animate-hide: hide 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-down-and-fade: slideDownAndFade 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-left-and-fade: slideLeftAndFade 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-up-and-fade: slideUpAndFade 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-right-and-fade: slideRightAndFade 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-overlay-show: dialogOverlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-content-show: dialogContentShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes hide {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes slideDownAndFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideLeftAndFade {
+    from { opacity: 0; transform: translateX(6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideUpAndFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideRightAndFade {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes dialogOverlayShow {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  /* Only fade and zoom: the dialog is centered with the translate property, which a transform here would move twice. */
+  @keyframes dialogContentShow {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+:root {
+  color-scheme: light;
+  /* iOS: Footnote 13/18, Body 17/22, Title 3 20/25, Title 2 22/28, Title 1 28/34, Large Title 34/41 (pt = px). */
+  --type-footnote: 13px;      --type-footnote-lh: 18px;    --type-footnote-ls: -0.08px;
+  --type-body: 17px;          --type-body-lh: 22px;        --type-body-ls: -0.43px;
+  --type-title3: 20px;        --type-title3-lh: 25px;      --type-title3-ls: -0.45px;
+  --type-title2: 22px;        --type-title2-lh: 28px;      --type-title2-ls: -0.26px;
+  --type-title1: 28px;        --type-title1-lh: 34px;      --type-title1-ls: 0.38px;
+  --type-large-title: 34px;   --type-large-title-lh: 41px; --type-large-title-ls: 0.4px;
+}
+
+/* macOS: Subheadline 11/14 (Footnote 10 is too small to read on a web page), Body 13/16, Title 3 15/20,
+   Title 2 17/22, Title 1 22/26, Large Title 26/32. */
+@media (width >= 64rem) {
+  :root {
+    --type-footnote: 11px;      --type-footnote-lh: 14px;    --type-footnote-ls: 0.06px;
+    --type-body: 13px;          --type-body-lh: 16px;        --type-body-ls: -0.08px;
+    --type-title3: 15px;        --type-title3-lh: 20px;      --type-title3-ls: -0.23px;
+    --type-title2: 17px;        --type-title2-lh: 22px;      --type-title2-ls: -0.43px;
+    --type-title1: 22px;        --type-title1-lh: 26px;      --type-title1-ls: -0.26px;
+    --type-large-title: 26px;   --type-large-title-lh: 32px; --type-large-title-ls: 0.22px;
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-white font-sans text-gray-900 antialiased;
+  }
+}
+
+/* FilePond in the app's look: system font, gray panel, brand link. */
+.filepond--root {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  margin-bottom: 0;
+}
+.filepond--panel-root {
+  background-color: var(--color-gray-50);
+  border: 1px dashed var(--color-gray-300);
+  border-radius: var(--radius-md);
+}
+.filepond--drop-label {
+  color: var(--color-gray-600);
+  min-height: 3.25rem;
+}
+/* FilePond sets its own larger label size; keep it at the form's text size. */
+.filepond--drop-label label {
+  font-size: var(--text-sm);
+  padding: 0.5rem;
+}
+.filepond--label-action {
+  color: var(--color-brand-600);
+  text-decoration-color: var(--color-brand-300);
+}

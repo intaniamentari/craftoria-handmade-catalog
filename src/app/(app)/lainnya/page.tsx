@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { RiArrowRightSLine, RiTruckLine, RiUserLine } from "@remixicon/react";
+import { PageHeading } from "@/components/page-heading";
+import { SignOutButton } from "@/components/sign-out-button";
+
+export const metadata: Metadata = { title: "Lainnya" };
+
+export default function Page() {
+  return (
+    <>
+      <PageHeading>Lainnya</PageHeading>
+      <Link href="/ongkir" className="flex min-h-14 items-center gap-3 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-900 shadow-xs hover:bg-gray-50">
+        <RiTruckLine aria-hidden className="size-5 text-gray-500" />
+        Ongkir
+        <RiArrowRightSLine aria-hidden className="ml-auto size-5 text-gray-400" />
+      </Link>
+      <Link href="/akun" className="flex min-h-14 items-center gap-3 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-900 shadow-xs hover:bg-gray-50">
+        <RiUserLine aria-hidden className="size-5 text-gray-500" />
+        Akun
+        <RiArrowRightSLine aria-hidden className="ml-auto size-5 text-gray-400" />
+      </Link>
+      <SignOutButton className="min-h-14 rounded-lg border border-gray-200 px-4 text-sm font-medium shadow-xs" />
+    </>
+  );
+}

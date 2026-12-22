@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Craftoria design system</title>
+<style>
+:root{color-scheme:light;--page:#F1E7DB;--section:#D8D9B2;--border:#CAC0A1;--ink:#0F2010;--muted:#4F4C3A;--red:#BB0C4A;--green:#77962D;--pink:#EEB0CB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05}h2{font-size:32px;line-height:1.1}h3{font-size:18px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto;display:grid;gap:24px}
+.sec{background:var(--section)}.lead{max-width:65ch}.muted{color:var(--muted)}.scroll{overflow-x:auto;padding-bottom:12px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pri{background:var(--red);color:#fff}.sec2{background:var(--green);color:var(--ink)}.out{background:transparent;border:1.5px solid var(--muted)}
+.pri:disabled{background:var(--border);color:var(--ink);cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:3px 8px;font-size:14px;line-height:1.2;font-weight:700;background:var(--green)}.badge::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:currentColor}.badge.pink{background:var(--pink)}.badge.pink::before{background:var(--red)}.badge.no{background:var(--ink);color:#fff}.badge.no::before{background:var(--pink)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.add{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;white-space:nowrap}
+.find{position:relative}.find .ico{position:absolute;left:12px;top:12px;color:var(--muted)}.find input{padding-left:40px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+input,select{width:100%;height:44px;border:1.5px solid var(--muted);border-radius:10px;background:var(--page);padding:0 12px;font-size:16px;font-weight:400}
+.alert{border:1.5px solid var(--red);border-radius:10px;padding:10px 12px;color:var(--red);font-weight:700;font-size:15px;background:var(--page)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row>:last-child{flex:none}
+/* product card */
+.card{border:1.5px solid var(--border);border-radius:14px;background:var(--page);overflow:hidden}
+.card>svg{display:block;width:100%;background:var(--section)}.card>div{padding:10px 12px}.card.off>svg{filter:grayscale(1);opacity:.65}
+.card b{display:block;line-height:1.2}
+/* record card: yarn, material, shipping, order */
+.rec{border:1.5px solid var(--border);border-radius:14px;background:var(--page);display:grid;grid-template-rows:auto 1fr auto}
+.rec .top{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 0 14px}
+.rec dl{margin:0;padding:4px 14px 14px;display:grid;gap:8px;align-content:start}.rec dt{font-size:14px;color:var(--muted);line-height:1.2}.rec dd{margin:0;font-weight:700;line-height:1.3}.rec dl div:first-child dd{font-size:18px}
+.rec .ft{display:grid;grid-template-columns:2fr 3fr;border-top:1.5px solid var(--border)}.rec .ft div{padding:8px 12px 8px 14px;white-space:nowrap}.rec .ft div+div{border-left:1.5px solid var(--border)}.rec .ft span{display:block;font-size:14px;color:var(--muted);line-height:1.2}
+details{position:relative}summary{list-style:none;width:44px;height:44px;display:grid;place-content:center;cursor:pointer;border-radius:10px;font-weight:700;font-size:20px}summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:44px;z-index:2;width:132px;background:var(--page);border:1.5px solid var(--muted);border-radius:12px;padding:4px;display:grid}.menu button{background:none;display:flex;align-items:center;gap:10px;padding:0 10px}.menu button+button{color:var(--red);border-top:1.5px solid var(--border);border-radius:0}
+/* phone */
+.phone{width:320px;height:640px;flex:none;border:8px solid var(--ink);border-radius:36px;background:var(--page);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.phone header{padding:18px 16px 10px}.phone header b{font-size:22px}.phone main{flex:1;overflow-y:auto;scrollbar-width:none;padding:4px 16px 16px;display:grid;gap:12px;align-content:start}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--border)}
+.tabs span{min-height:56px;display:grid;place-content:center;justify-items:center;font-size:13px;color:var(--muted)}.tabs .on{color:var(--red);font-weight:700}
+.tabs svg,.side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .card>div{padding:8px}.two .badge{font-size:13px;padding:3px 6px;white-space:nowrap}.two .badge::before{display:none}
+.foot{padding:12px 16px;border-top:1.5px solid var(--border);display:grid;gap:8px}
+.step{display:flex;align-items:center;gap:8px}.step button{width:44px;padding:0}
+.shade{position:absolute;inset:0;z-index:3;background:rgb(15 32 16/.55);display:flex;align-items:end}.sheet{background:var(--page);border-radius:20px 20px 0 0;padding:20px 16px;display:grid;gap:12px;width:100%}
+.phones{display:flex;gap:28px}.phones figure{margin:0;display:grid;gap:10px;flex:none;width:320px;align-content:start}
+/* admin */
+.admin{width:1080px;height:620px;border:8px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--page);display:grid;grid-template-columns:208px 1fr}
+.side{border-right:1.5px solid var(--border);padding:20px 12px;display:grid;gap:4px;align-content:start}.side b{font-size:24px;padding:0 12px 10px}.side button{margin-bottom:12px}
+.side span{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid transparent}.side .on{background:var(--pink);border-color:var(--ink);font-weight:700}
+.admin main{padding:24px;display:grid;gap:18px;align-content:start;overflow:auto}.admin main>.row b{font-size:28px}.admin main>.row .find{width:280px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.form{display:grid;grid-template-columns:1fr 300px;gap:24px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.full{grid-column:1/-1}
+.price{background:var(--section);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}.price strong{font-size:32px}
+/* page */
+.hero{position:relative}.hero .phone{position:absolute;right:0;bottom:-28px;z-index:4}
+.rules{width:100%;border-collapse:collapse}.rules th,.rules td{text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--muted);vertical-align:top}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.sw div{display:grid;gap:4px;font-size:15px}.sw i{height:88px;border-radius:12px;border:1.5px solid var(--border)}
+.kit{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+@media(max-width:1300px){.hero .phone{position:static;margin-top:20px}}
+@media(max-width:600px){.rules{font-size:14px}.rules th,.rules td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Craftoria design system</h1>
+  <p class="lead">One app and one set of data, with two layouts. The phone is for quick work beside your yarn. The desktop admin is for longer work with more on screen. All names and numbers are samples.</p>
+  <div class="hero"><div class="scroll"><div class="admin" id="a-orders"></div></div><div class="phone" id="p-gallery"></div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>What differs between the two</h2>
+  <table class="rules"><thead><tr><th>Part</th><th>Mobile, under 1024px</th><th>Desktop admin, 1024px and up</th></tr></thead><tbody>
+  <tr><td><b>Menu</b></td><td>4 tabs at the bottom</td><td>Sidebar on the left</td></tr>
+  <tr><td><b>Product cards</b></td><td>2 per row</td><td>4 per row</td></tr>
+  <tr><td><b>Stock and order cards</b></td><td>1 per row</td><td>3 per row</td></tr>
+  <tr><td><b>Forms</b></td><td>One column, full screen</td><td>Two columns, price always beside them</td></tr>
+  <tr><td><b>Add button</b></td><td>Above the cards</td><td>Top of the sidebar</td></tr>
+  <tr><td><b>Save button</b></td><td>Fixed at the bottom</td><td>Top right</td></tr>
+  <tr><td><b>Questions</b></td><td>Sheet from the bottom</td><td>Dialog in the center</td></tr>
+  </tbody></table>
+  <p>Every list uses cards on both layouts, never tables. Both have every feature, and colors, font, buttons and wording stay the same.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Mobile screens</h2>
+  <div class="scroll"><div class="phones">
+    <figure><div class="phone" id="p-stock"></div><figcaption>Yarn stock as cards</figcaption></figure>
+    <figure><div class="phone" id="p-order"></div><figcaption>New order. Press + to order 2 and see it refused.</figcaption></figure>
+    <figure><div class="phone" id="p-delete"></div><figcaption>Deleting an order asks about its stock</figcaption></figure>
+  </div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Desktop admin screens</h2>
+  <h3>Product gallery</h3><div class="scroll"><div class="admin" id="a-gallery"></div></div>
+  <h3>Yarn stock</h3><div class="scroll"><div class="admin" id="a-stock"></div></div>
+  <h3>Product form with its price</h3><div class="scroll"><div class="admin" id="a-product"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Shared parts</h2>
+  <h3>Colors</h3><div class="sw" id="colors"></div>
+  <h3>Buttons, badges and messages</h3>
+  <div class="kit"><button class="pri">Simpan</button><button class="sec2">Tambah bahan</button><button class="out">Batal</button><button class="pri" disabled>Tidak bisa disimpan</button><span class="badge">Bisa dibuat</span><span class="badge no">Stok tidak cukup</span><span class="badge pink">Katun</span><span class="alert">Stok kurang 50 g</span></div>
+  <h3>Cards</h3><p class="lead">Product cards lead with the photo. Stock, shipping and order cards have a tag and a menu at the top, a small label above each value, and two key facts in a split footer. The menu holds edit and delete. The style follows the Amped reference on Dribbble, in Craftoria's own colors.</p>
+  <h3>Type: system font (San Francisco on iOS)</h3>
+  <div><p style="font-size:28px;font-weight:700">Page title, 28 bold (22 on mobile)</p><p style="font-size:18px;font-weight:700">Section heading, 18 bold</p><p>Body text, 16 regular</p><p class="muted" style="font-size:14px">Labels and helper text, 14 regular</p></div>
+  <h3>Sizes</h3><p class="lead">Buttons and fields are at least 44px high. Corners are 10px on controls and 14px on cards. The keyboard focus outline is always visible.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),rp=n=>'Rp '+n.toLocaleString('id-ID');
+const yarns=[
+ {id:'a',type:'Katun susu',color:'Cokelat',code:'KS-12',merk:'Merk A',w:50,p:15000,s:150},
+ {id:'b',type:'Katun susu',color:'Merah muda',code:'KS-07',merk:'Merk A',w:50,p:15000,s:300},
+ {id:'c',type:'Poliester',color:'Krem',code:'PL-03',merk:'Merk B',w:100,p:22000,s:80},
+ {id:'d',type:'Katun',color:'Hijau',code:'KT-21',merk:'Merk C',w:50,p:18000,s:500}];
+const eye={p:500};
+const art={
+ bear:'<circle cx="66" cy="38" r="15" fill="#6e4a30"/><circle cx="134" cy="38" r="15" fill="#6e4a30"/><circle cx="100" cy="68" r="46" fill="#8a5f3f"/><ellipse cx="100" cy="84" rx="21" ry="16" fill="#e6cfae"/><circle cx="82" cy="62" r="5" fill="#0F2010"/><circle cx="118" cy="62" r="5" fill="#0F2010"/><ellipse cx="100" cy="78" rx="7" ry="5" fill="#0F2010"/>',
+ hat:'<ellipse cx="78" cy="34" rx="11" ry="30" fill="#EEB0CB"/><ellipse cx="122" cy="34" rx="11" ry="30" fill="#EEB0CB"/><path d="M45 104a55 55 0 0 1 110 0z" fill="#EEB0CB"/><rect x="40" y="98" width="120" height="20" rx="10" fill="#BB0C4A"/>',
+ bag:'<path d="M66 60C66 8 134 8 134 60" fill="none" stroke="#a8926a" stroke-width="8"/><path d="M48 56h104l10 66H38z" fill="#f3e6cb"/><path d="M45 78h110M42 98h116" stroke="#a8926a" stroke-width="4" stroke-dasharray="8 6"/>',
+ leaf:'<circle cx="100" cy="70" r="50" fill="#F1E7DB"/><g fill="#77962D">'+[0,60,120,180,240,300].map(r=>`<ellipse cx="100" cy="42" rx="12" ry="24" transform="rotate(${r} 100 70)"/>`).join('')+'</g><circle cx="100" cy="70" r="9" fill="#BB0C4A"/>',
+ scarf:'<path d="M58 40c20 26 64 26 84 0l12 16c-28 36-80 36-108 0z" fill="#BB0C4A"/><path d="M112 66l30-6 8 62h-30z" fill="#d6487a"/><path d="M120 122v10M130 122v10M140 122v10M150 122v10" stroke="#BB0C4A" stroke-width="4"/>',
+ frog:'<circle cx="100" cy="16" r="9" fill="none" stroke="#4F4C3A" stroke-width="4"/><circle cx="76" cy="48" r="17" fill="#77962D"/><circle cx="124" cy="48" r="17" fill="#77962D"/><ellipse cx="100" cy="80" rx="50" ry="38" fill="#77962D"/><circle cx="76" cy="46" r="7" fill="#0F2010"/><circle cx="124" cy="46" r="7" fill="#0F2010"/><path d="M78 86q22 16 44 0" fill="none" stroke="#0F2010" stroke-width="4" stroke-linecap="round"/>'};
+const products=[
+ {n:'Boneka beruang',a:'bear',y:'a',g:100,e:2,h:2},{n:'Topi kelinci',a:'hat',y:'b',g:120,e:0,h:3},
+ {n:'Tas bahu',a:'bag',y:'c',g:250,e:0,h:5},{n:'Taplak daun',a:'leaf',y:'d',g:200,e:0,h:4},
+ {n:'Syal',a:'scarf',y:'b',g:320,e:0,h:6},{n:'Gantungan kodok',a:'frog',y:'d',g:20,e:2,h:1}];
+const rate=10000,profit=30,yarn=p=>yarns.find(y=>y.id===p.y);
+const cost=p=>{const y=yarn(p),b=p.g*y.p/y.w,m=p.e*eye.p,l=p.h*rate,base=b+m+l,raw=Math.round(base*(100+profit)/100),price=Math.ceil(raw/100)*100;return{b,m,l,up:raw-base,round:price-raw,price}};
+const lack=(p,q=1)=>Math.max(0,p.g*q-yarn(p).s);
+const card=p=>`<div class="card${lack(p)?' off':''}"><svg viewBox="0 0 200 140" role="img" aria-label="${p.n}">${art[p.a]}</svg><div><b>${p.n}</b>${rp(cost(p).price)}<br><span class="badge${lack(p)?' no':''}">${lack(p)?'Stok tidak cukup':'Bisa dibuat'}</span></div></div>`;
+const rec=(tag,pairs,foot,open)=>`<article class="rec"><div class="top"><span class="badge pink">${tag}</span><details${open?' open':''}><summary aria-label="Menu">⋯</summary><div class="menu"><button>${ico('ubah')}Ubah</button><button>${ico('hapus')}Hapus</button></div></details></div><dl>${pairs.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="ft">${foot.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></article>`;
+const yarnCard=y=>rec(y.type,[['Warna',y.color],['Kode dan merk',`${y.code}, ${y.merk}`],['Harga per gulung',`${rp(y.p)} / ${y.w} g`]],[['Stok',y.s+' g'],['Setara',(y.s/y.w).toLocaleString('id-ID')+' gulung']]);
+const orders=[['A',[[0,1]],10000,'8 Jan 2027'],['B',[[5,3],[1,1]],0,'11 Jan 2027'],['C',[[3,1]],10000,'15 Jan 2027'],['D',[[1,2]],10000,'20 Jan 2027'],['E',[[5,5]],0,'22 Jan 2027'],['F',[[3,1],[0,1]],10000,'29 Jan 2027']];
+const orderCard=([n,items,ship,date],open)=>rec(ship?'Reguler':'Tanpa ongkir',[['Pelanggan','Pelanggan '+n],['Produk',items.map(([i,q])=>`${products[i].n} x ${q}`).join('<br>')],['Total',rp(items.reduce((t,[i,q])=>t+cost(products[i]).price*q,ship))]],[['Jumlah',items.reduce((t,[,q])=>t+q,0)+' barang'],['Kirim',date]],open);
+const ic={g:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',s:'<circle cx="12" cy="12" r="9"/><path d="M5 7c5 1 10 6 12 12M4 13c4 0 7 3 8 8M10 3c5 2 9 6 11 11"/>',o:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',m:'<path d="M4 7h16M4 12h16M4 17h16"/>',t:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',b:'<circle cx="8" cy="12" r="5"/><circle cx="17" cy="12" r="4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',cari:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',ubah:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',hapus:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`,add=t=>`<button class="pri add">${ico('plus')}${t}</button>`;
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
+const nav=(items,on)=>items.map(([k,t])=>`<span class="${t===on?'on':''}">${svg(k)}${t}</span>`).join('');
+const tabs=on=>`<div class="tabs">${nav([['g','Galeri'],['s','Stok'],['o','Pesanan'],['m','Lainnya']],on)}</div>`;
+const phone=(id,title,main,foot)=>$(id).innerHTML=`<header><b>${title}</b></header><main>${main}</main>${foot}`;
+const find=(id,t)=>`<div class="find">${ico('cari')}<input id="${id}" aria-label="${t}" placeholder="${t}"></div>`;
+const admin=(id,on,label,title,right,body)=>$(id).innerHTML=`<div class="side"><b>Craftoria</b>${add(label)}${nav([['g','Galeri produk'],['s','Benang'],['b','Bahan'],['t','Ongkir'],['o','Pesanan']],on)}</div><main><div class="row"><b>${title}</b>${right}</div>${body}</main>`;
+
+admin('a-orders','Pesanan','Tambah pesanan','Pesanan',find('c1','Cari pelanggan'),`<div class="three">${orders.map((o,i)=>orderCard(o,i===0)).join('')}</div>`);
+admin('a-gallery','Galeri produk','Tambah produk','Galeri produk',find('c2','Cari produk'),`<div class="four">${products.map(card).join('')}</div>`);
+admin('a-stock','Benang','Tambah benang','Stok benang',find('c3','Cari warna atau kode'),`<div class="three">${yarns.map(yarnCard).join('')}</div>`);
+phone('p-gallery','Galeri produk',`${add('Tambah produk')}<div class="two">${products.map(card).join('')}</div>`,tabs('Galeri'));
+phone('p-stock','Stok benang',`${add('Tambah benang')}${find('c4','Cari warna atau kode')}${yarns.map(yarnCard).join('')}`,tabs('Stok'));
+phone('p-delete','Pesanan',orderCard(orders[0]),tabs('Pesanan')+`<div class="shade"><div class="sheet"><h3>Hapus pesanan ini?</h3><p>Pesanan ini memakai 100 g benang dan 2 mata boneka. Kembalikan ke stok?</p><button class="out">Kembalikan ke stok</button><button class="out">Jangan kembalikan</button><button class="out">Batal</button></div></div>`);
+
+const bear=products[0];let q=1;
+phone('p-order','Pesanan baru',`<label>Nama pelanggan<input id="nama" value="Pelanggan A"></label><label>Kontak<input id="kontak" value="0812-555-0100"></label><label>Alamat (opsional)<input id="alamat"></label><div class="row"><div><b>${bear.n}</b><br>${rp(cost(bear).price)}</div><div class="step"><button class="out" id="min" aria-label="Kurangi">-</button><b id="qty" aria-live="polite"></b><button class="out" id="plus" aria-label="Tambah">+</button></div></div><label>Ongkir (opsional)<select id="ongkir"><option value="0">Tanpa ongkir</option><option value="10000" selected>Reguler, Rp 10.000</option></select></label><label>Perkiraan tanggal kirim<input id="kirim" type="date" value="2027-01-08"></label><label>Tanggal pesanan<input id="mulai" type="date" value="2027-01-04"></label><label>Batas waktu (opsional)<input id="batas" type="date" value="2027-01-08"></label><label>Jam kerja per hari<input id="jam" type="number" min="0.5" max="24" step="0.5" value="1"></label>`,`<div class="foot"><div id="msg" role="status"></div><div class="row"><span id="kerja"></span><b id="hasil" aria-live="polite"></b></div><div class="row"><span>Total</span><b id="total" style="font-size:22px"></b></div><button class="pri" id="save">Simpan pesanan</button></div>`);
+const draw=()=>{const l=lack(bear,q);$('qty').textContent=q;$('msg').innerHTML=l?`<div class="alert">Benang ${yarn(bear).color.toLowerCase()} kurang ${l} g</div>`:'';$('save').disabled=l>0;$('min').disabled=q<2;$('total').textContent=rp(cost(bear).price*q+ +$('ongkir').value);const h=bear.h*q,need=Math.ceil(h/(+$('jam').value||1)),d=$('batas').value&&$('mulai').value?(Date.parse($('batas').value)-Date.parse($('mulai').value))/864e5-need:null;$('kerja').textContent=`Waktu kerja ${h} jam`;$('hasil').textContent=d===null?'':d>0?`Lebih cepat ${d} hari`:d<0?`Lebih lama ${-d} hari`:'Pas';$('hasil').style.color=d<0?'var(--red)':''};
+$('plus').onclick=()=>{q++;draw()};$('min').onclick=()=>{q--;draw()};for(const i of ['ongkir','mulai','batas','jam'])$(i).onchange=draw;draw();
+
+const c=cost(bear);
+admin('a-product','Galeri produk','Tambah produk','Boneka beruang','<button class="pri">Simpan</button>',`<div class="form"><div class="fields"><label>Nama produk<input id="f1" value="Boneka beruang"></label><label>Foto<input id="f0" type="text" value="beruang.jpg"></label><label>Waktu pengerjaan (jam)<input id="f2" value="2"></label><label>Harga jasa per jam<input id="f3" value="10.000"></label><label class="full">Persentase untung (%)<input id="f4" value="30"></label><label>Benang<select id="f5"><option>Katun susu, Cokelat (KS-12)</option></select></label><label>Jumlah (gram)<input id="f6" value="100"></label><label>Bahan<select id="f7"><option>Mata boneka</option></select></label><label>Jumlah<input id="f8" value="2"></label><div class="full"><button class="sec2">Tambah benang</button> <button class="sec2">Tambah bahan</button></div></div><div class="price"><h3>Harga jual</h3><strong>${rp(c.price)}</strong>${[['Benang',c.b],['Bahan',c.m],['Jasa',c.l],['Untung 30%',c.up],['Pembulatan',c.round]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${rp(b)}</b></div>`).join('')}<p class="muted">Ongkir dipilih saat membuat pesanan.</p></div></div>`);
+$('colors').innerHTML=[['#F1E7DB','Page and cards'],['#D8D9B2','Sections, photo background'],['#CAC0A1','Card borders, disabled'],['#0F2010','Main text'],['#4F4C3A','Labels, field borders'],['#BB0C4A','Main button, links, errors'],['#77962D','Second button, available'],['#EEB0CB','Tags, active menu']].map(([h,u])=>`<div><i style="background:${h}"></i><b>${u}</b><span class="muted">${h}</span></div>`).join('');
+}</script>
+</body>
+</html>
