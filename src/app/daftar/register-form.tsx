@@ -9,6 +9,7 @@ import { Button } from "@/components/tremor/button";
 import { Callout } from "@/components/tremor/callout";
 import { Card } from "@/components/tremor/card";
 import { Input } from "@/components/tremor/input";
+import { Logo } from "@/components/logo";
 import { Label } from "@/components/tremor/label";
 
 const fields = [
@@ -35,7 +36,8 @@ export function RegisterForm() {
     <Card asChild className="grid max-w-sm gap-5">
       <form key={state.attempt} action={formAction} noValidate>
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Daftar Craftoria</h1>
+          <Logo size="lg" />
+          <h1 className="mt-4 text-xl font-semibold text-gray-900">Daftar akun</h1>
           <p className="mt-1 text-sm text-gray-500">Nama usaha, nomor WhatsApp dan email tidak boleh sama dengan akun lain.</p>
         </div>
         {state.message && <Callout role="alert" variant="error" title={state.message} />}

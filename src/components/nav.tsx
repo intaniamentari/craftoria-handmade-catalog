@@ -13,6 +13,7 @@ import {
   RiTruckLine,
   RiUserLine,
 } from "@remixicon/react";
+import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { cx, focusRing } from "@/lib/utils";
 
@@ -52,7 +53,7 @@ export function DesktopNav({ admin = false }: { admin?: boolean }) {
       aria-label="Menu utama"
       className="sticky top-0 hidden h-dvh flex-col gap-1 border-r border-gray-200 bg-gray-50 p-4 lg:flex"
     >
-      <p className="px-2 pb-4 text-lg font-semibold text-gray-900">Craftoria</p>
+      <Logo className="px-2 pb-4" />
       {(admin ? adminItems : desktopItems).map(({ href, label, icon: Icon, sections }) => {
         const active = sections.some((section) => isInSection(pathname, section));
         return (

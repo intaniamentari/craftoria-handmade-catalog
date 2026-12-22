@@ -8,6 +8,7 @@ import { Callout } from "@/components/tremor/callout";
 import { Card } from "@/components/tremor/card";
 import { Input } from "@/components/tremor/input";
 import { Label } from "@/components/tremor/label";
+import { Logo } from "@/components/logo";
 import { signIn, signInDemo } from "./actions";
 
 /** Sign-in card. The real login starts empty; the demo version shows the demo email and signs in on the server, without a password field. */
@@ -30,8 +31,10 @@ export function LoginForm({
     <Card asChild className="grid max-w-sm gap-5">
       <form action={formAction}>
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Craftoria</h1>
-          <p className="mt-1 text-sm text-gray-500">{text}</p>
+          <h1>
+            <Logo size="lg" />
+          </h1>
+          <p className="mt-3 text-sm text-gray-500">{text}</p>
         </div>
         {notice}
         <div className="grid gap-2">

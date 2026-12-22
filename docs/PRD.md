@@ -4,7 +4,7 @@ Personal craft management: yarn and material stock, crochet products, selling pr
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.28 (ready for coding)
+- **Version:** 1.30 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -345,6 +345,7 @@ Deleting an account (`delete_my_account()`) deletes the user's orders, then prod
 
 ## 5. Design
 
+- **Logo:** a yarn ball. The mark is a cream yarn ball with wine stitch lines and a loose thread, on a wine square (#a00a3f) with round corners. It is the browser tab icon (`src/app/icon.svg`) and the phone home-screen icon (`src/app/apple-icon.tsx`, 180px PNG). Mark plus the name "Craftoria" in the system font, dark wine (#520521), is the logo at the top of the desktop sidebar and on the login, demo and sign-up pages (`Logo` in `src/components/logo.tsx`). The mobile menu shows no logo.
 - **Font:** the device system font, like iOS: San Francisco on iPhone and Mac, Segoe UI on Windows, Roboto on Android. Nothing is downloaded.
 - **Text sizes:** Apple's text styles (Human Interface Guidelines), with iOS sizes on mobile and macOS sizes on desktop, in px:
 
@@ -409,7 +410,7 @@ The accent is a full scale (`brand-50` to `brand-950`) around `#BB0C4A`, used wh
 - Files go directly from the browser to Supabase, so file limits are set on the storage bucket: JPEG, PNG, WebP and PDF only, up to 10 MB each. The product photo must be an image, not a PDF.
 - Pattern text is shown as plain text, so nothing in it can run as code. Accept only `http` and `https` links.
 - Secret keys live in environment variables, never in the code. The demo password is a server setting (`DEMO_PASSWORD`) and is never sent to the browser: `/demo` signs in on the server.
-- Server settings (`.env.local` locally, Vercel > Settings > Environment Variables live): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DEMO_PASSWORD`, and optionally `DEMO_EMAIL` (default demo@craftoria.test). `.env.example` lists them without values.
+- Server settings (`.env.local` locally, Vercel > Settings > Environment Variables live): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DEMO_PASSWORD`, and optionally `DEMO_EMAIL` (default demo@craftoria.test). `.env.example` lists them without values. The Supabase URL and publishable key are public values (the browser receives them anyway), so `src/lib/supabase/env.ts` holds the craftoria project's values as fallbacks: a deploy works without them, and settings on the host override them. `DEMO_PASSWORD` is secret and has no fallback; on Vercel it is added as a Secret variable.
 - Changing the password or deleting the account asks for the current password again.
 - The role is read only from `app_metadata`, never from `user_metadata`, which users can edit themselves.
 - File types are checked four times: by the file picker, by FilePond, by the upload code and by the storage bucket.
@@ -480,3 +481,5 @@ The accent is a full scale (`brand-50` to `brand-950`) around `#BB0C4A`, used wh
 | 1.26 | 2026-12-22 | Removed the "Produk tidak bisa dibuat" and "Benang kurang dari 1 gulung" cards from the dashboard. |
 | 1.27 | 2026-12-22 | Product form: the photo is the first field, above name, working time, hourly rate and profit. |
 | 1.28 | 2026-12-22 | Smaller upload boxes: about 52px tall with normal-size text; the photo box is at most 384px wide. |
+| 1.29 | 2026-12-22 | Yarn ball logo: tab icon, phone icon, and logo in the sidebar and on the login, demo and sign-up pages. Sign-up heading is now "Daftar akun" under the logo. |
+| 1.30 | 2026-12-22 | Live site fix: the Supabase URL and publishable key have built-in fallbacks, so the site runs on Vercel without those settings. |
