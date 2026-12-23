@@ -34,6 +34,13 @@ export const leadingBlanks = (month: string) => (new Date(`${month}-01T00:00:00Z
 
 export const daysInMonth = (month: string) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
 
+/** Day totals in groups of 7 ("1–7", "8–14", …); the last group ends at the last day given. */
+export const weeklyTotals = (days: number[]) =>
+  Array.from({ length: Math.ceil(days.length / 7) }, (_, week) => {
+    const [start, end] = [week * 7 + 1, Math.min(week * 7 + 7, days.length)];
+    return { label: start === end ? String(start) : `${start}–${end}`, total: days.slice(start - 1, end).reduce((a, b) => a + b, 0) };
+  });
+
 export function dashboardSummary(orders: DashboardOrder[], today: string) {
   const months = lastMonths(today, 12);
   const [thisMonth, lastMonth] = [months[11], months[10]];

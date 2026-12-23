@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftoria · Grafik pendapatan di HP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  /* Preview only: mobile options for the dashboard income chart. Made-up numbers like the screenshot. The app does not use this file. */
+  :root {
+    --rose: #C1446A; --rose-dark: #9e2f52; --blush: #FCE3E9; --pink: #f7b6c6; --sage: #566848; --sage-soft: #E6EDDF;
+    --ink: #3B2A30; --muted: #715F64; --line: #F0DCD9; --field: #F7EFED; --lilac: #EFE7F6; --sun-soft: #FAF0CB;
+    --serif: "DM Serif Display", Georgia, serif; --sans: "Nunito Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbf7f6; color: var(--ink); font: 400 15px/1.5 var(--sans); }
+  .wrap { padding: 28px 20px 64px; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; }
+  h1 { font-size: 30px; }
+  .lead { color: var(--muted); margin: 4px 0 24px; max-width: 760px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px; }
+  .opt { width: 375px; }
+  .opt > b { display: block; font-size: 17px; }
+  .opt > p { margin: 2px 0 10px; color: var(--muted); font-size: 14px; min-height: 63px; }
+  .phone { width: 375px; background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 26px; padding: 20px 18px; }
+  .card h2 { font-size: 22px; line-height: 1.2; }
+  .note { font-size: 13px; color: var(--muted); }
+  .seg { display: inline-flex; background: var(--field); border-radius: 12px; padding: 3px; margin: 12px 0 8px; }
+  .seg span { padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .seg .on { background: #fff; color: var(--rose); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+  .scroll { overflow-x: auto; margin: 0 -18px; padding: 0 18px; scrollbar-width: thin; }
+  .scroll svg { width: 760px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .stat { border-radius: 16px; padding: 10px; }
+  .stat small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .stat b { font-size: 18px; font-weight: 800; }
+  .rec { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--sage-soft); color: var(--sage); font: 800 12px var(--sans); vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Grafik pendapatan di HP</h1>
+  <p class="lead">Sekarang grafik digambar selebar 640 lalu diperkecil ke layar HP, jadi tulisannya tinggal ±5px. Semua opsi di bawah memakai lebar HP asli (375px) dengan tulisan minimal 11px.</p>
+  <div class="grid">
+    <section class="opt">
+      <b>A. Ukuran asli HP <span class="rec">disarankan</span></b>
+      <p>Grafik yang sama, digambar selebar layar. Tanggal tiap 5 hari, angka di kiri, batang lebih tebal. Desktop tidak berubah.</p>
+      <div class="phone"><div class="card" data-head></div></div>
+    </section>
+    <section class="opt">
+      <b>B. Per minggu</b>
+      <p>Di HP, "1 bln" jadi 5 batang per minggu dengan jumlahnya di atas. Paling mudah dibaca, tapi detail per hari hilang.</p>
+      <div class="phone"><div class="card" data-head></div></div>
+    </section>
+    <section class="opt">
+      <b>C. Geser ke samping</b>
+      <p>Grafik tetap lebar dengan semua tanggal. Geser kiri–kanan untuk melihat hari lain; dibuka di hari ini.</p>
+      <div class="phone"><div class="card" data-head></div></div>
+    </section>
+    <section class="opt">
+      <b>D. Angka dulu, grafik kecil</b>
+      <p>Tiga angka besar (total, rata-rata, hari terbaik), lalu grafik sederhana tanpa angka sumbu.</p>
+      <div class="phone"><div class="card" data-head></div></div>
+    </section>
+  </div>
+</div>
+<script>
+  const days = Array(23).fill(0); days[19] = 70000; days[21] = 153000;
+  const total = days.reduce((a, b) => a + b, 0), avg = total / days.length;
+  const best = days.indexOf(Math.max(...days));
+  const rb = (v) => v >= 1000 ? Math.round(v / 1000) + " rb" : String(v);
+  const head = `<h2>Desember: Rp ${rb(total)} dalam 23 hari</h2><div class="note">Per hari, 1–23 Des · garis putus-putus = rata-rata</div>
+    <div class="seg"><span class="on">1 bln</span><span>6 bln</span><span>12 bln</span></div>`;
+  const cards = document.querySelectorAll("[data-head]");
+
+  // Bars chart drawn at a given width, text at real pixel size.
+  function bars(values, labels, { w, h = 190, show, barMax = 14, valueOnTop = false, axis = true }) {
+    const max = 200000, top = 22, bottom = h - 26, left = axis ? 40 : 4, right = w - 4;
+    const gap = (right - left) / values.length, bw = Math.min(barMax, gap * 0.66);
+    const x = (i) => left + gap * (i + .5), y = (v) => bottom - v / max * (bottom - top);
+    let s = `<svg viewBox="0 0 ${w} ${h}">`;
+    if (axis) for (const g of [0, 100000, 200000]) s += `<line x1="${left}" x2="${right}" y1="${y(g)}" y2="${y(g)}" stroke="#f0dcd9"/><text x="${left - 6}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="#715f64">${g ? rb(g) : 0}</text>`;
+    values.forEach((v, i) => {
+      s += v ? `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${bottom - y(v)}" rx="${Math.min(6, bw / 2)}" fill="${i === values.indexOf(Math.max(...values)) ? "#c1446a" : "#f7b6c6"}"/>`
+             : `<circle cx="${x(i)}" cy="${bottom - 3}" r="2" fill="#e6cfcb"/>`;
+      if (valueOnTop && v) s += `<text x="${x(i)}" y="${y(v) - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="#3b2a30">Rp ${rb(v)}</text>`;
+      if (show(i)) s += `<text x="${x(i)}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#715f64">${labels[i]}</text>`;
+    });
+    const edge = x(best) > right - 30; // a label near the right edge ends at the edge instead of being cut
+    if (!valueOnTop) s += `<text x="${edge ? right : x(best)}" y="${y(days[best]) - 8}" text-anchor="${edge ? "end" : "middle"}" font-size="12" font-weight="800" fill="#3b2a30">Rp ${rb(days[best])}</text>`;
+    if (avg && axis) s += `<line x1="${left}" x2="${right}" y1="${y(avg)}" y2="${y(avg)}" stroke="#566848" stroke-dasharray="4 5"/>`;
+    return s + "</svg>";
+  }
+  const labels = days.map((_, i) => String(i + 1));
+
+  // A: real width, labels every 5 days, average as a line of text under the chart.
+  cards[0].innerHTML = head + bars(days, labels, { w: 300, show: (i) => i === 0 || (i + 1) % 5 === 0 || i === 22 })
+    + `<div class="note" style="color:#566848;font-weight:700;margin-top:4px">- - - rata-rata Rp ${rb(Math.round(avg))} per hari</div>`;
+
+  // B: weeks.
+  const weeks = [0, 0, 0, 0, 0]; days.forEach((v, i) => weeks[Math.floor(i / 7)] += v);
+  cards[1].innerHTML = head + bars(weeks, ["1–7", "8–14", "15–21", "22–28", "29–31"], { w: 300, h: 200, barMax: 34, valueOnTop: true, show: () => true })
+    + `<div class="note">Minggu ini (22–28): Rp ${rb(weeks[3])}</div>`;
+
+  // C: wide and scrollable, starts at today.
+  cards[2].innerHTML = head + `<div class="scroll">${bars(days, labels, { w: 760, show: () => true, barMax: 16 })}</div><div class="hint">← geser untuk hari lain</div>`;
+  const sc = cards[2].querySelector(".scroll"); requestAnimationFrame(() => sc.scrollLeft = sc.scrollWidth);
+
+  // D: big numbers, then a plain chart.
+  cards[3].innerHTML = `<h2>Pendapatan Desember</h2><div class="seg"><span class="on">1 bln</span><span>6 bln</span><span>12 bln</span></div>
+    <div class="stats">
+      <div class="stat" style="background:var(--blush)"><small>Total</small><b>Rp ${rb(total)}</b></div>
+      <div class="stat" style="background:var(--sage-soft)"><small>Rata-rata/hari</small><b>Rp ${rb(Math.round(avg))}</b></div>
+      <div class="stat" style="background:var(--sun-soft)"><small>Terbaik</small><b>${best + 1} Des</b></div>
+    </div>` + bars(days, labels, { w: 300, h: 120, axis: false, show: (i) => i === 0 || i === 22 });
+</script>
+</body>
+</html>

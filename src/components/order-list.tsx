@@ -132,7 +132,7 @@ export function OrderList({ orders, initial }: { orders: OrderRow[]; initial: Or
       ) : shown.length === 0 ? (
         <EmptyState>Tidak ada pesanan yang cocok.</EmptyState>
       ) : (
-        <div className="grid gap-3.5 lg:grid-cols-3">{shown.map(card)}</div>
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">{shown.map(card)}</div>
       )}
     </>
   );
@@ -168,7 +168,7 @@ function OrderCalendar({
   const arrow = cx("grid size-10 place-items-center rounded-full text-ink hover:bg-field", focusRing);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <section aria-label="Kalender kirim" className="rounded-[26px] border border-line bg-white p-3 lg:p-5">
         <div className="mb-3 flex items-center gap-1">
           <h2 className="flex-1 pl-2 text-xl capitalize">{monthTitle.format(first)}</h2>
@@ -245,9 +245,9 @@ function OrderCalendar({
           ))}
         </div>
       </section>
-      <section aria-live="polite" className="grid gap-3.5">
+      <section aria-live="polite" className="grid grid-cols-1 gap-3.5">
         <h2 className="text-xl">Kirim {dayTitle.format(new Date(day))}</h2>
-        {picked.length ? <div className="grid gap-3.5 lg:grid-cols-3">{picked.map(card)}</div> : <EmptyState>Tidak ada pesanan yang dikirim di tanggal ini.</EmptyState>}
+        {picked.length ? <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">{picked.map(card)}</div> : <EmptyState>Tidak ada pesanan yang dikirim di tanggal ini.</EmptyState>}
       </section>
     </div>
   );

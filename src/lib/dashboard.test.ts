@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardStart, dashboardSummary, daysInMonth, lastMonths, leadingBlanks, type DashboardOrder } from "./dashboard";
+import { dashboardStart, dashboardSummary, daysInMonth, lastMonths, leadingBlanks, weeklyTotals, type DashboardOrder } from "./dashboard";
 import { shortRupiah } from "./format";
 
 type Item = [name: string, quantity: number, price: number, productId?: number | null];
@@ -81,5 +81,20 @@ describe("dashboard", () => {
 
   it("shortens rupiah for the chart", () => {
     expect([shortRupiah(2450000), shortRupiah(150000), shortRupiah(500)]).toEqual(["2,45 jt", "150 rb", "500"]);
+  });
+});
+
+describe("weeklyTotals", () => {
+  it("adds the days in groups of 7 and ends at the last day", () => {
+    const days = Array(23).fill(0);
+    days[19] = 70000;
+    days[21] = 153000;
+    expect(weeklyTotals(days)).toEqual([
+      { label: "1–7", total: 0 },
+      { label: "8–14", total: 0 },
+      { label: "15–21", total: 70000 },
+      { label: "22–23", total: 153000 },
+    ]);
+    expect(weeklyTotals(days.slice(0, 22)).at(-1)).toEqual({ label: "22", total: 153000 });
   });
 });

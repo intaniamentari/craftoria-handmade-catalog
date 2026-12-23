@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
-import { daysInMonth, leadingBlanks, type dashboardSummary } from "@/lib/dashboard";
+import { daysInMonth, leadingBlanks, weeklyTotals, type dashboardSummary } from "@/lib/dashboard";
 import { formatNumber, formatRupiah, shortRupiah } from "@/lib/format";
 import { orderStatuses } from "@/lib/orders";
 import { Lines } from "@/components/lines";
@@ -69,25 +69,38 @@ const ranges = [1, 6, 12] as const;
 /** 1 bln: bars per day this month. 6 and 12 bln: a line per month. The dashed line is the average. */
 function IncomeChart({ summary, today }: { summary: Summary; today: string }) {
   const [range, setRange] = useState<(typeof ranges)[number]>(1);
-  // Wider screens get a wider drawing at the same height (640 units ≈ 720px), so the chart never grows tall.
-  const [width, setWidth] = useState(640);
+  // Phones (box under 500px) draw at real size so the text stays readable; wider screens get a wider drawing
+  // at the same height (640 units ≈ 720px), so the chart never grows tall.
+  const [boxWidth, setBoxWidth] = useState(720);
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(640, Math.round((entry.contentRect.width * 640) / 720))));
+    const observer = new ResizeObserver(([entry]) => setBoxWidth(Math.round(entry.contentRect.width)));
     observer.observe(box.current!);
     return () => observer.disconnect();
   }, []);
+  const phone = boxWidth < 500;
+  const width = phone ? boxWidth : Math.max(640, Math.round((boxWidth * 640) / 720));
   const bars = range === 1;
+  // On phones 1 bln shows a bar per week: 30 day bars are too thin to read there.
+  const weekly = bars && phone;
+  const days = summary.incomeByDay.length;
+  const weeks = weeklyTotals(summary.incomeByDay);
   const months = summary.incomeByMonth.slice(-range);
-  const values = bars ? summary.incomeByDay : months.map((month) => month.total);
-  const labels = bars ? values.map((_, index) => String(index + 1)) : months.map((month) => date(month.month, { month: "short" }));
+  const values = weekly ? weeks.map((week) => week.total) : bars ? summary.incomeByDay : months.map((month) => month.total);
+  const labels = weekly
+    ? weeks.map((week) => week.label)
+    : bars
+      ? values.map((_, index) => String(index + 1))
+      : months.map((month) => date(month.month, { month: "short" }));
   const total = values.reduce((a, b) => a + b, 0);
   const monthShort = date(today, { month: "short" });
   const title = bars
-    ? `${date(today, { month: "long" })}: Rp ${shortRupiah(total)} dalam ${values.length} hari`
+    ? `${date(today, { month: "long" })}: Rp ${shortRupiah(total)} dalam ${days} hari`
     : `Rp ${shortRupiah(total)} dalam ${range} bulan`;
-  const note = bars
-    ? `Per hari, 1–${values.length} ${monthShort} · garis putus-putus = rata-rata per hari`
+  const note = weekly
+    ? `Per minggu, 1–${days} ${monthShort}`
+    : bars
+    ? `Per hari, 1–${days} ${monthShort} · garis putus-putus = rata-rata per hari`
     : `Per bulan, ${labels[0]}–${labels.at(-1)}, termasuk ongkir · garis putus-putus = rata-rata`;
 
   // Axis: 3 or so steps of 1, 2 or 5 × a power of ten.
@@ -103,7 +116,7 @@ function IncomeChart({ summary, today }: { summary: Summary; today: string }) {
   const y = (v: number) => bottom - (v / max) * (bottom - top);
   const avg = total / n;
   const best = values.indexOf(Math.max(...values));
-  const barWidth = Math.min(16, gap * 0.62);
+  const barWidth = Math.min(weekly ? 34 : 16, gap * 0.62);
   const points = values.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" L");
 
   return (
@@ -151,7 +164,15 @@ function IncomeChart({ summary, today }: { summary: Summary; today: string }) {
             <circle cx={x(n - 1)} cy={y(values[n - 1])} r="6" fill="#fff" stroke="#c1446a" strokeWidth="3" />
           </>
         )}
-        {values[best] > 0 && (
+        {weekly &&
+          values.map((v, i) =>
+            v ? (
+              <text key={i} x={x(i)} y={y(v) - 8} textAnchor="middle" fontSize="12" fontWeight="800" fill="#3b2a30">
+                {shortRupiah(v)}
+              </text>
+            ) : null,
+          )}
+        {!weekly && values[best] > 0 && (
           <text
             x={bars ? x(best) : x(n - 1) - 10}
             y={(bars ? y(values[best]) : y(values[n - 1])) - (bars ? 8 : 12)}
@@ -163,7 +184,7 @@ function IncomeChart({ summary, today }: { summary: Summary; today: string }) {
             Rp {shortRupiah(bars ? values[best] : values[n - 1])}
           </text>
         )}
-        {total > 0 && (
+        {!weekly && total > 0 && (
           <>
             <line x1={left} x2={right} y1={y(avg)} y2={y(avg)} stroke="#566848" strokeDasharray="4 5" />
             <text x={left + 4} y={y(avg) - 6} fontSize="11" fontWeight="700" fill="#566848">
@@ -172,7 +193,7 @@ function IncomeChart({ summary, today }: { summary: Summary; today: string }) {
           </>
         )}
         {labels.map((label, i) =>
-          !bars || i % 3 === 0 || i === n - 1 ? (
+          weekly || i === n - 1 || (bars ? i % 3 === 0 : !phone || n <= 6 || (n - 1 - i) % 2 === 0) ? (
             <text key={i} x={x(i)} y="182" textAnchor="middle" fontSize="11" fill="#715f64">{label}</text>
           ) : null,
         )}

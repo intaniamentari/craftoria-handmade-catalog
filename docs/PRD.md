@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.39 (ready for coding)
+- **Version:** 1.41 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -101,6 +101,7 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - **Greeting:** "Halo, <business name>" (from Akun). The demo account, which has no profile, shows "Halo, Rajut Demo". An account without a business name yet shows "Halo!" and an **Isi nama usaha →** link to Akun. Under it the date ("Selasa, 22 Desember") and how many orders are to be sent in the next 7 days.
 - **Income card** (blush, yarn-line pattern): **Pendapatan <month>** as the big number (order totals including shipping, by order date), a tag with the change from last month ("▲ 17% dari November"; hidden when last month had no income) and a tag with the number of orders this month. Stock problems are not on the dashboard; they show on the Galeri badge and the yarn cards.
 - **Income chart** with **1 bln** (default), **6 bln** and **12 bln**. 1 bln: a bar per day of this month up to today, the best day in rose with its amount; days without income are small dots. 6 and 12 bln: a line per month, the current month marked. A dashed line shows the average. The title sums it up ("Desember: Rp 2,45 jt dalam 22 hari", "Rp 18,3 jt dalam 12 bulan"). The numbers are also in a hidden list for screen readers.
+- **Income chart on phones** (chart box under 500px): drawn at the real screen width, so all text stays at its normal size. 1 bln shows a bar per week (1–7, 8–14, 15–21, 22–28, 29 to today) with each week's amount on top, and no average line; 12 bln labels every other month, always including the latest.
 - **Produk terlaris:** the top 3 products by pieces ordered in the last 6 months (this month included), highest first. Only products still in the catalog count, so each card has its photo (square), name on one line, "N terjual" on the photo, and "<yarn> gulung · <hours> jam". Cards are sand, blush and sage. A yellow **Semua** tile right after the last product (desktop; with fewer than 3 products it fills the free space and reads "Lihat semua di Galeri produk →") and **Lihat galeri →** open the gallery. With no sales: a soft card with the yarn line icon on the yarn-line pattern, "Belum ada produk terjual" and **+ Tambah produk**.
 - **Right panel:**
   - **Calendar** of the current month (weeks start on Monday) with ‹ › to change month. Past days are grey, today is a rose square, and a dot marks each day with an order to send (orders in Menunggu or Dikerjakan).
@@ -343,6 +344,8 @@ Deleting an account (`delete_my_account()`) deletes the user's orders, then prod
 
 - **Logo:** a yarn ball. The mark is a cream yarn ball with wine stitch lines and a loose thread, on a wine square (#a00a3f) with round corners. It is the browser tab icon (`src/app/icon.svg`) and the phone home-screen icon (`src/app/apple-icon.tsx`, 180px PNG). Mark plus the name "Craftoria", dark wine (#520521), is the logo on the login, demo and sign-up pages (`Logo` in `src/components/logo.tsx`). The desktop menu shows the light version of the mark (rose ball on a blush square) and links to Beranda. The mobile menu shows no logo.
 - **Wide screens:** pages fill the whole width (no maximum width). On the dashboard the chart gets wider but keeps its height, product photos stop growing taller at 256px (wider photos are cropped), and from 1536px the right panel is 340px.
+- **Touch screens:** phones and tablets have no hover, so every link and button dims and shrinks a little while it is pressed. This shows the tap was felt. Desktops with a mouse keep their hover styles.
+- **Phones:** every page fits the screen width and scrolls only up and down. Only rows meant to swipe, like the status filters on Pesanan, scroll sideways.
 - **Small desktops (1024–1279px):** the whole page shows the 1280px layout scaled down (80% at 1024, in steps of 5%), so the menu, cards and right panel keep the same proportions as at 1280.
 - **Sidebar (desktop):** a rose icon rail (design system), 96px wide, rounded, with 18px space around it; it stays in place while the page scrolls. The logo mark at the top, then icon buttons (48px, rounded): Beranda, Pesanan, Galeri produk; a thin line; then Benang, Bahan, Ongkir. An admin sees only Pengguna. The open page is a white button with a rose icon. Each button has its name for screen readers, and the name shows in a small dark label beside it on hover and keyboard focus. At the bottom, the account button opens a menu to the right with the email, **Akun** (**Buat akun** in the demo) and **Keluar**. Beranda (house), Pesanan (page), Galeri produk (four squares) and Benang (yarn ball) use the line icons from the design sample; the others are Remix icons.
 - **Cards:** the Tremor Card everywhere, 16px padding on mobile and 24px on desktop (list cards keep their own compact rows).
@@ -493,3 +496,5 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.37 | 2026-12-23 | Orders: a Daftar / Kalender switch; the calendar shows orders on their send date. The order list is sorted nearest send date first, and its date tile shows the month. |
 | 1.38 | 2026-12-23 | The calendar is the default order view, with grid lines, faded days of the next and previous month, and rose weekend dates. Leaving an order (Batal, Simpan, Hapus or back) returns to the same view, month and day. |
 | 1.39 | 2026-12-23 | Order detail: the products come first; clicking one opens a side panel with its photo, yarn, materials and patterns. |
+| 1.40 | 2026-12-23 | Touch screens: links and buttons dim and shrink a little while pressed. |
+| 1.41 | 2026-12-23 | Phones: income chart drawn at real size with weekly bars for 1 bln; pages no longer scroll sideways (order calendar fits). |

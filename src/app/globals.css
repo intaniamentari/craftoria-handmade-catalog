@@ -133,6 +133,20 @@
   h2 {
     @apply font-serif font-normal;
   }
+  /* Touch screens never get hover: styles, so a tap dims and shrinks what was pressed. */
+  @media (hover: none) {
+    a,
+    button,
+    summary,
+    [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 120ms, scale 120ms;
+    }
+    :is(a, button, summary, [role="button"]):not(:disabled):active {
+      opacity: 0.6;
+      scale: 0.97;
+    }
+  }
 }
 
 /* FilePond in the app's look: system font, gray panel, brand link. */
