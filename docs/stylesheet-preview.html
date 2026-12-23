@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftoria · Stylesheet preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Libre+Baskerville:wght@400;700&family=DM+Serif+Display&family=EB+Garamond:wght@500;600&family=Playfair+Display:wght@600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Proposed Craftoria tokens. Preview only; not used by the app yet. */
+  :root {
+    --rose: #C1446A;       /* primary: buttons, active page, logo */
+    --rose-dark: #9E2F52;  /* hover, text on blush */
+    --pink: #F7B6C6;       /* accent, charts */
+    --blush: #FCE3E9;      /* soft highlight background */
+    --sage: #A8B89A;       /* decoration only */
+    --sage-text: #566848;  /* sage that is readable as text */
+    --sage-soft: #E8EEE2;
+    --cream: #F3E9E6;      /* sidebar */
+    --paper: #FFFBFA;      /* page background */
+    --ink: #3B2A30;        /* main text */
+    --muted: #7A6A6E;      /* secondary text */
+    --line: #F0DCD9;       /* card borders */
+    --line-strong: #E6CFCB;/* input borders */
+    --danger: #B42318;
+    --serif: "Marcellus", Georgia, serif;
+    --sans: "DM Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 var(--sans); font-synthesis: none; /* show each font as designed, no fake bold */ }
+  h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; color: var(--ink); }
+  h1 { font-size: 32px; line-height: 1.15; }
+  h2 { font-size: 20px; line-height: 1.25; }
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--sage-text); }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .switch { position: sticky; top: 0; z-index: 5; background: rgba(255,251,250,.96); border-bottom: 1px solid var(--line); padding: 10px 32px; display: grid; gap: 8px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pick .eyebrow { width: 110px; }
+  .switch button { font: 500 13px var(--sans); padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+  .guide { max-width: 1100px; margin: 0 auto; padding: 40px 32px 24px; }
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+  .hero-card { border-radius: 18px; padding: 40px; display: flex; align-items: center; gap: 22px; }
+  .wordmark { font-family: var(--serif); font-size: 50px; font-weight: 600; line-height: 1; }
+  .tagline { font-size: 12px; letter-spacing: .3em; margin-top: 12px; }
+  .rule { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .rule span { width: 46px; height: 1px; background: currentColor; opacity: .5; }
+  section.block { margin-top: 40px; }
+  section.block > .eyebrow { margin-bottom: 16px; display: block; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  .swatch .chip { height: 88px; border-radius: 14px; border: 1px solid rgba(0,0,0,.04); }
+  .swatch p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; }
+  .type-row { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
+  .type-row .spec { font-size: 13px; color: var(--muted); }
+  .parts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  .btn { font: 500 14px/1 var(--sans); border-radius: 8px; padding: 11px 18px; border: 1px solid transparent; cursor: pointer; }
+  .btn-primary { background: var(--rose); color: #fff; }
+  .btn-primary:hover { background: var(--rose-dark); }
+  .btn-secondary { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+  .btn-danger { background: #fff; color: var(--danger); border-color: var(--line-strong); }
+  .badge { font-size: 12px; font-weight: 500; padding: 3px 11px; border-radius: 99px; }
+  .b-wait { background: #F1ECEB; color: #5C4D51; }
+  .b-work { background: var(--blush); color: var(--rose-dark); }
+  .b-send { background: #FEF3C7; color: #92400E; }
+  .b-done { background: var(--sage-soft); color: #4E6140; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  input, select { width: 100%; font: 400 15px var(--sans); color: var(--ink); padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--pink); outline-offset: 1px; border-color: var(--rose); }
+
+  .app { max-width: 1240px; margin: 24px auto 64px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: 256px 1fr; min-height: 760px; background: var(--paper); }
+  .side { background: var(--cream); padding: 22px 16px 16px; display: flex; flex-direction: column; }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .logo b { font-family: var(--serif); font-size: 24px; font-weight: 600; color: var(--rose); }
+  .nav { margin-top: 28px; display: grid; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .nav a:hover { background: rgba(255,255,255,.6); }
+  .nav a.on { background: #fff; color: var(--rose); box-shadow: 0 1px 2px rgba(59,42,48,.06); }
+  .nav .eyebrow { padding: 18px 10px 6px; font-size: 11px; }
+  .nav svg { width: 16px; height: 16px; flex: none; }
+  .me { margin-top: auto; border-top: 1px solid var(--line-strong); padding-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line-strong); font-size: 12px; }
+  .main { padding: 36px 40px; display: grid; gap: 22px; align-content: start; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .kpi .lbl { font-size: 13px; color: var(--muted); }
+  .kpi .val { font-size: 26px; font-weight: 500; margin-top: 2px; }
+  .delta { font-size: 13px; font-weight: 500; margin-top: 4px; }
+  .delta span { color: var(--muted); font-weight: 400; }
+  .delta.up { color: #4E6140; } .delta.down { color: var(--rose-dark); }
+  .kbar { display: flex; gap: 3px; height: 8px; margin-top: 12px; } .kbar i { border-radius: 99px; }
+  .chead { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .seg { display: flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 500; }
+  .seg span { padding: 5px 10px; } .seg .on { background: var(--blush); color: var(--rose-dark); }
+  .track, .sell { margin-top: 14px; display: grid; }
+  .trow { display: grid; grid-template-columns: 1fr 120px 92px 96px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .trow b, .prow b { font-weight: 500; display: block; } .trow > div > span { font-size: 12px; color: var(--muted); }
+  .trow .badge { justify-self: start; }
+  .steps { display: flex; gap: 4px; } .steps i { flex: 1; height: 8px; border-radius: 99px; background: #F1ECEB; }
+  .steps i.done { background: var(--pink); } .steps i.now { background: var(--rose); }
+  .due { font-size: 13px; text-align: right; } .due span { display: block; font-size: 12px; color: var(--muted); }
+  .due.soon span { color: var(--rose-dark); font-weight: 500; }
+  .prow { display: grid; grid-template-columns: 1fr 120px 60px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .prow span { text-align: right; font-weight: 500; }
+  .mini { display: flex; align-items: flex-end; gap: 4px; height: 30px; } .mini i { flex: 1; border-radius: 3px; background: var(--pink); } .mini i.now { background: var(--rose); }
+  .legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .order { display: grid; gap: 4px; }
+  .order .top { display: flex; justify-content: space-between; align-items: center; }
+  .order .price { font-size: 18px; font-weight: 500; color: var(--rose); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters span { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: #fff; }
+  .filters span.on { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .head { display: flex; justify-content: space-between; align-items: end; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: 1fr 1fr; } .hero, .app, .grid-2, .grid-3, .type-row { grid-template-columns: 1fr; } .side { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <div class="pick" role="group" aria-label="Huruf judul (serif)">
+    <span class="eyebrow">Judul (serif)</span>
+    <button type="button" aria-pressed="true" data-kind="serif" data-font="Marcellus">Marcellus</button>
+    <button type="button" aria-pressed="false" data-kind="serif" data-font="Bodoni Moda">Bodoni Moda</button>
+    <button type="button" aria-pressed="false" data-kind="serif" data-font="Libre Baskerville">Libre Baskerville</button>
+    <button type="button" aria-pressed="false" data-kind="serif" data-font="DM Serif Display">DM Serif Display</button>
+    <button type="button" aria-pressed="false" data-kind="serif" data-font="EB Garamond">EB Garamond</button>
+    <button type="button" aria-pressed="false" data-kind="serif" data-font="Playfair Display">Playfair Display (sebelumnya)</button>
+  </div>
+  <div class="pick" role="group" aria-label="Huruf teks (sans)">
+    <span class="eyebrow">Teks (sans)</span>
+    <button type="button" aria-pressed="true" data-kind="sans" data-font="DM Sans">DM Sans</button>
+    <button type="button" aria-pressed="false" data-kind="sans" data-font="Nunito Sans">Nunito Sans</button>
+    <button type="button" aria-pressed="false" data-kind="sans" data-font="Plus Jakarta Sans">Plus Jakarta Sans</button>
+    <button type="button" aria-pressed="false" data-kind="sans" data-font="Jost">Jost</button>
+  </div>
+</div>
+
+<div class="guide">
+  <div class="hero">
+    <div class="hero-card" style="background: var(--blush)">
+      <svg viewBox="0 0 110 110" width="96" height="96" aria-hidden="true"><rect width="110" height="110" rx="26" fill="#C1446A"/><g transform="translate(5 5)"><circle cx="50" cy="50" r="28" fill="#FCE3E9"/><path d="M29 41 Q50 30 73 44 M26 53 Q50 42 77 56 M30 65 Q50 56 72 69 M45 23 Q34 50 47 78" stroke="#C1446A" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M73 69 Q86 78 76 88" stroke="#FCE3E9" stroke-width="4.5" fill="none" stroke-linecap="round"/></g></svg>
+      <div style="color: var(--rose)">
+        <div class="wordmark">Craftoria</div>
+        <div class="tagline" style="color: var(--sage-text)">CATATAN USAHA RAJUT</div>
+        <div class="rule"><span></span>♥<span></span></div>
+      </div>
+    </div>
+    <div class="hero-card" style="background: var(--rose); color: #fff; flex-direction: column; justify-content: center; text-align: center">
+      <div class="wordmark" style="font-size: 44px">Craftoria</div>
+      <div class="tagline" style="color: #fff">CATATAN USAHA RAJUT</div>
+    </div>
+  </div>
+
+  <section class="block">
+    <span class="eyebrow">Warna</span>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#C1446A"></div><p><b>Rose</b> #C1446A<br><span class="muted">Tombol utama, halaman aktif, logo</span></p></div>
+      <div class="swatch"><div class="chip" style="background:#F7B6C6"></div><p><b>Pink</b> #F7B6C6<br><span class="muted">Aksen, grafik, fokus</span></p></div>
+      <div class="swatch"><div class="chip" style="background:#FCE3E9"></div><p><b>Blush</b> #FCE3E9<br><span class="muted">Latar sorotan, status Dikerjakan</span></p></div>
+      <div class="swatch"><div class="chip" style="background:#A8B89A"></div><p><b>Sage</b> #A8B89A<br><span class="muted">Hiasan; teks pakai #566848</span></p></div>
+      <div class="swatch"><div class="chip" style="background:#F3E9E6"></div><p><b>Cream</b> #F3E9E6<br><span class="muted">Sidebar</span></p></div>
+      <div class="swatch"><div class="chip" style="background:#3B2A30"></div><p><b>Ink</b> #3B2A30<br><span class="muted">Teks utama</span></p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="eyebrow">Huruf: serif untuk judul, sans untuk teks</span>
+    <div class="type-row"><h1>Pesanan</h1><span class="spec"><span class="f-serif">Marcellus</span> 600 · 32px · judul halaman</span></div>
+    <div class="type-row"><h2>Produk terlaris</h2><span class="spec"><span class="f-serif">Marcellus</span> 600 · 20px · judul kartu & dialog</span></div>
+    <div class="type-row"><span>Tas rajut mini, 3 gulung benang. Perkiraan kirim 28 Des.</span><span class="spec"><span class="f-sans">DM Sans</span> 400 · 15px · teks & isian</span></div>
+    <div class="type-row"><span class="num" style="font-size: 30px; font-weight: 500">Rp 2.450.000</span><span class="spec"><span class="f-sans">DM Sans</span> 500 · angka besar, rata</span></div>
+    <div class="type-row"><span class="eyebrow">Stok & pengiriman</span><span class="spec"><span class="f-sans">DM Sans</span> 500 · 11px · label kecil & grup menu</span></div>
+  </section>
+
+  <section class="block">
+    <span class="eyebrow">Komponen</span>
+    <div class="parts">
+      <button class="btn btn-primary">Simpan</button>
+      <button class="btn btn-secondary">Batal</button>
+      <button class="btn btn-danger">Hapus</button>
+      <span class="badge b-wait">Menunggu</span>
+      <span class="badge b-work">Dikerjakan</span>
+      <span class="badge b-send">Dikirim</span>
+      <span class="badge b-done">Selesai</span>
+    </div>
+    <div class="grid-2" style="margin-top: 18px; max-width: 640px">
+      <div><label for="p">Nama produk</label><input id="p" value="Tas rajut mini"></div>
+      <div><label for="s">Status</label><select id="s"><option>Dikerjakan</option></select></div>
+    </div>
+  </section>
+
+  <section class="block"><span class="eyebrow">Contoh di aplikasi (desktop)</span></section>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <svg viewBox="0 0 110 110" width="34" height="34" aria-hidden="true"><rect width="110" height="110" rx="26" fill="#C1446A"/><g transform="translate(5 5)"><circle cx="50" cy="50" r="28" fill="#FCE3E9"/><path d="M29 41 Q50 30 73 44 M26 53 Q50 42 77 56 M30 65 Q50 56 72 69 M45 23 Q34 50 47 78" stroke="#C1446A" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M73 69 Q86 78 76 88" stroke="#FCE3E9" stroke-width="4.5" fill="none" stroke-linecap="round"/></g></svg>
+      <b>Craftoria</b>
+    </div>
+    <nav class="nav">
+      <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Beranda</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Pesanan</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Galeri produk</a>
+      <div class="eyebrow">Stok & pengiriman</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6 9c4-2 8-1 12 1M5 13c5-2 9-1 14 1"/></svg>Benang</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg>Bahan</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Ongkir</a>
+    </nav>
+    <div class="me"><span class="avatar">S</span><span>sari@rajut.id</span><span class="muted" style="margin-left:auto">⋮</span></div>
+  </aside>
+
+  <main class="main">
+    <h1>Beranda</h1>
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Pendapatan Desember</div><div class="val num">Rp 2.450.000</div><div class="delta up">▲ 17% <span>vs Nov</span></div></div>
+      <div class="card kpi"><div class="lbl">Pesanan Desember</div><div class="val num">18</div><div class="delta up">▲ 3 <span>vs Nov</span></div></div>
+      <div class="card kpi"><div class="lbl">Rata-rata per pesanan</div><div class="val num">Rp 136.000</div><div class="delta down">▼ 4% <span>vs Nov</span></div></div>
+      <div class="card kpi"><div class="lbl">Pesanan berjalan</div><div class="val num">9</div><div class="kbar" aria-label="4 menunggu, 4 dikerjakan, 1 dikirim"><i style="flex:4;background:#E4DAD8"></i><i style="flex:4;background:#C1446A"></i><i style="flex:1;background:#F2C94C"></i></div></div>
+    </div>
+    <div class="card">
+      <div class="chead"><div><h2>Pendapatan naik 5 bulan berturut-turut</h2><div class="muted" style="font-size:13px">Per bulan, termasuk ongkir · garis putus-putus = rata-rata tahun ini</div></div><div class="seg"><span class="on">12 bln</span><span>6 bln</span></div></div>
+      <svg viewBox="0 -16 640 200" role="img" aria-label="Pendapatan per bulan, Januari sampai Desember, naik ke Rp 2,45 juta" style="width:100%;height:auto;margin-top:14px"><line x1="20" x2="600" y1="160.0" y2="160.0" stroke="#F0DCD9"/><text x="606" y="164" font-size="11" fill="#7A6A6E">0</text><line x1="20" x2="600" y1="102.3" y2="102.3" stroke="#F0DCD9"/><text x="606" y="106.3" font-size="11" fill="#7A6A6E">1 jt</text><line x1="20" x2="600" y1="44.6" y2="44.6" stroke="#F0DCD9"/><text x="606" y="48.6" font-size="11" fill="#7A6A6E">2 jt</text>
+<path d="M20.0 108.1 L72.7 96.5 L125.5 102.3 L178.2 79.2 L230.9 85.0 L283.6 67.7 L336.4 73.5 L389.1 50.4 L441.8 61.9 L494.5 44.6 L547.3 38.8 L600.0 18.7 L600.0 160 L20 160 Z" fill="#FCE3E9" opacity=".7"/>
+<line x1="20" x2="600" y1="68.9" y2="68.9" stroke="#566848" stroke-dasharray="4 4"/><text x="24" y="62.900000000000006" font-size="11" fill="#566848">rata-rata</text>
+<path d="M20.0 108.1 L72.7 96.5 L125.5 102.3 L178.2 79.2 L230.9 85.0 L283.6 67.7 L336.4 73.5 L389.1 50.4 L441.8 61.9 L494.5 44.6 L547.3 38.8 L600.0 18.7" fill="none" stroke="#C1446A" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="20.0" cy="108.1" r="2.5" fill="#F7B6C6"/><circle cx="72.7" cy="96.5" r="2.5" fill="#F7B6C6"/><circle cx="125.5" cy="102.3" r="2.5" fill="#F7B6C6"/><circle cx="178.2" cy="79.2" r="2.5" fill="#F7B6C6"/><circle cx="230.9" cy="85.0" r="2.5" fill="#F7B6C6"/><circle cx="283.6" cy="67.7" r="2.5" fill="#F7B6C6"/><circle cx="336.4" cy="73.5" r="2.5" fill="#F7B6C6"/><circle cx="389.1" cy="50.4" r="2.5" fill="#F7B6C6"/><circle cx="441.8" cy="61.9" r="2.5" fill="#F7B6C6"/><circle cx="494.5" cy="44.6" r="2.5" fill="#F7B6C6"/><circle cx="547.3" cy="38.8" r="2.5" fill="#F7B6C6"/>
+<circle cx="600.0" cy="18.7" r="5" fill="#fff" stroke="#C1446A" stroke-width="2.5"/>
+<text x="592.0" y="6.7" font-size="12" font-weight="600" fill="#3B2A30" text-anchor="end">Rp 2,45 jt</text>
+<text x="20.0" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Jan</text><text x="72.7" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Feb</text><text x="125.5" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Mar</text><text x="178.2" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Apr</text><text x="230.9" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Mei</text><text x="283.6" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Jun</text><text x="336.4" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Jul</text><text x="389.1" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Agu</text><text x="441.8" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Sep</text><text x="494.5" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Okt</text><text x="547.3" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Nov</text><text x="600.0" y="182" font-size="11" fill="#7A6A6E" text-anchor="middle">Des</text></svg>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="chead"><div><h2>Pesanan berjalan</h2><div class="muted" style="font-size:13px">Tahap tiap pesanan, yang paling dekat dikirim di atas</div></div></div>
+        <div class="track"><div class="trow"><div><b>Rina Wulandari</b><span>Tas rajut mini × 2</span></div><div class="steps" aria-label="Tahap 2 dari 4: Dikerjakan"><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i></div><span class="badge b-work">Dikerjakan</span><div class="due ">Kirim 28 Des<span>6 hari lagi</span></div></div><div class="trow"><div><b>Dewi Lestari</b><span>Gantungan kunci bunga × 10</span></div><div class="steps" aria-label="Tahap 1 dari 4: Menunggu"><i class="now"></i><i class=""></i><i class=""></i><i class=""></i></div><span class="badge b-wait">Menunggu</span><div class="due soon">Kirim 24 Des<span>2 hari lagi</span></div></div><div class="trow"><div><b>Maya Sari</b><span>Bando rajut × 3</span></div><div class="steps" aria-label="Tahap 3 dari 4: Dikirim"><i class="done"></i><i class="done"></i><i class="now"></i><i class=""></i></div><span class="badge b-send">Dikirim</span><div class="due ">Dikirim 21 Des</div></div><div class="trow"><div><b>Ayu Pratiwi</b><span>Topi rajut bayi × 1</span></div><div class="steps" aria-label="Tahap 2 dari 4: Dikerjakan"><i class="done"></i><i class="now"></i><i class=""></i><i class=""></i></div><span class="badge b-work">Dikerjakan</span><div class="due soon">Kirim 23 Des<span>besok</span></div></div></div>
+        <div class="legend"><span><i style="background:#C1446A"></i>Tahap sekarang</span><span><i style="background:#F7B6C6"></i>Sudah lewat</span><span><i style="background:#F1ECEB"></i>Belum</span></div>
+      </div>
+      <div class="card">
+        <div class="chead"><div><h2>Produk terlaris</h2><div class="muted" style="font-size:13px">Jumlah dipesan per bulan, Jul–Des</div></div></div>
+        <div class="sell"><div class="prow"><b>Tas rajut mini</b><div class="mini" aria-label="4, 6, 5, 8, 7, 9 pcs per bulan"><i style="height:26.666666666666668%" class=""></i><i style="height:40%" class=""></i><i style="height:33.33333333333333%" class=""></i><i style="height:53.333333333333336%" class=""></i><i style="height:46.666666666666664%" class=""></i><i style="height:60%" class="now"></i></div><span class="num">39 pcs</span></div><div class="prow"><b>Gantungan kunci bunga</b><div class="mini" aria-label="10, 4, 12, 8, 15, 10 pcs per bulan"><i style="height:66.66666666666666%" class=""></i><i style="height:26.666666666666668%" class=""></i><i style="height:80%" class=""></i><i style="height:53.333333333333336%" class=""></i><i style="height:100%" class=""></i><i style="height:66.66666666666666%" class="now"></i></div><span class="num">59 pcs</span></div><div class="prow"><b>Topi rajut bayi</b><div class="mini" aria-label="2, 3, 1, 4, 3, 5 pcs per bulan"><i style="height:13.333333333333334%" class=""></i><i style="height:20%" class=""></i><i style="height:8%" class=""></i><i style="height:26.666666666666668%" class=""></i><i style="height:20%" class=""></i><i style="height:33.33333333333333%" class="now"></i></div><span class="num">18 pcs</span></div><div class="prow"><b>Bando rajut</b><div class="mini" aria-label="0, 2, 3, 2, 4, 3 pcs per bulan"><i style="height:8%" class=""></i><i style="height:13.333333333333334%" class=""></i><i style="height:20%" class=""></i><i style="height:13.333333333333334%" class=""></i><i style="height:26.666666666666668%" class=""></i><i style="height:20%" class="now"></i></div><span class="num">14 pcs</span></div></div>
+        <div class="legend"><span><i style="background:#C1446A"></i>Bulan ini</span><span><i style="background:#F7B6C6"></i>Bulan sebelumnya</span></div>
+      </div>
+    </div>
+
+    <div class="head" style="margin-top: 12px"><h1>Pesanan</h1><button class="btn btn-primary">+ Tambah pesanan</button></div>
+    <div class="filters"><span class="on">Semua 18</span><span>Menunggu 4</span><span>Dikerjakan 6</span><span>Dikirim 3</span><span>Selesai 5</span></div>
+    <div class="grid-3">
+      <div class="card order"><div class="top"><span class="badge b-work">Dikerjakan</span><span class="muted" style="font-size: 13px">Kirim 28 Des</span></div><h2>Rina Wulandari</h2><div class="muted" style="font-size: 14px">Tas rajut mini × 2</div><div class="price num">Rp 310.000</div></div>
+      <div class="card order"><div class="top"><span class="badge b-wait">Menunggu</span><span class="muted" style="font-size: 13px">Kirim 2 Jan</span></div><h2>Dewi Lestari</h2><div class="muted" style="font-size: 14px">Gantungan kunci bunga × 10</div><div class="price num">Rp 185.000</div></div>
+      <div class="card order"><div class="top"><span class="badge b-done">Selesai</span><span class="muted" style="font-size: 13px">Kirim 20 Des</span></div><h2>Ayu Pratiwi</h2><div class="muted" style="font-size: 14px">Topi rajut bayi × 1</div><div class="price num">Rp 95.000</div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Swaps the title or text font so the options can be compared on the same page.
+  const fallback = { serif: "Georgia, serif", sans: "system-ui, sans-serif" };
+  document.querySelectorAll(".pick button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const { kind, font } = button.dataset;
+      document.documentElement.style.setProperty(`--${kind}`, `"${font}", ${fallback[kind]}`);
+      document.querySelectorAll(`.f-${kind}`).forEach((el) => (el.textContent = font));
+      button.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    });
+  });
+</script>
+</body>
+</html>

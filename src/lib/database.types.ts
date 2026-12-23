@@ -20,7 +20,6 @@ export type Database = {
           id: number
           name: string
           price: number
-          stock: number
           user_id: string
         }
         ComputedFields: never
@@ -29,7 +28,6 @@ export type Database = {
           id?: never
           name: string
           price: number
-          stock?: number
           user_id?: string
         }
         Update: {
@@ -37,7 +35,6 @@ export type Database = {
           id?: never
           name?: string
           price?: number
-          stock?: number
           user_id?: string
         }
         Relationships: []
@@ -91,86 +88,6 @@ export type Database = {
           },
         ]
       }
-      order_materials: {
-        Row: {
-          amount: number
-          created_at: string
-          id: number
-          material_id: number
-          order_id: number
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string
-          id?: never
-          material_id: number
-          order_id: number
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          id?: never
-          material_id?: number
-          order_id?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "order_materials_material_id_fkey"
-            columns: ["material_id"]
-            isOneToOne: false
-            referencedRelation: "materials"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "order_materials_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      order_yarns: {
-        Row: {
-          created_at: string
-          amount: number
-          id: number
-          order_id: number
-          yarn_id: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          amount: number
-          id?: never
-          order_id: number
-          yarn_id: number
-        }
-        Update: {
-          created_at?: string
-          amount?: number
-          id?: never
-          order_id?: number
-          yarn_id?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "order_yarns_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "order_yarns_yarn_id_fkey"
-            columns: ["yarn_id"]
-            isOneToOne: false
-            referencedRelation: "yarns"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       orders: {
         Row: {
           created_at: string
@@ -178,6 +95,7 @@ export type Database = {
           customer_contact: string
           customer_name: string
           deadline: string | null
+          notes: string | null
           estimated_send_date: string
           id: number
           order_date: string
@@ -195,6 +113,7 @@ export type Database = {
           customer_contact: string
           customer_name: string
           deadline?: string | null
+          notes?: string | null
           estimated_send_date: string
           id?: never
           order_date: string
@@ -211,6 +130,7 @@ export type Database = {
           customer_contact?: string
           customer_name?: string
           deadline?: string | null
+          notes?: string | null
           estimated_send_date?: string
           id?: never
           order_date?: string
@@ -430,38 +350,29 @@ export type Database = {
       }
       yarns: {
         Row: {
-          code: string
-          color: string
           created_at: string
           id: number
           merk: string
           price_per_ball: number
-          stock: number
           type: string
           user_id: string
           weight_per_ball: number
         }
         ComputedFields: never
         Insert: {
-          code: string
-          color: string
           created_at?: string
           id?: never
           merk: string
           price_per_ball: number
-          stock?: number
           type: string
           user_id?: string
           weight_per_ball: number
         }
         Update: {
-          code?: string
-          color?: string
           created_at?: string
           id?: never
           merk?: string
           price_per_ball?: number
-          stock?: number
           type?: string
           user_id?: string
           weight_per_ball?: number
@@ -481,6 +392,7 @@ export type Database = {
           p_deadline: string
           p_estimated_send_date: string
           p_items: Json
+          p_notes: string
           p_order_date: string
           p_shipping_id: number
           p_work_hours_per_day: number
@@ -489,10 +401,6 @@ export type Database = {
       }
       delete_my_account: {
         Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      delete_order: {
-        Args: { p_order_id: number; p_return_stock: boolean }
         Returns: undefined
       }
       admin_delete_user: { Args: { p_user: string }; Returns: undefined }

@@ -16,7 +16,7 @@ import { formatNumber, formatRupiah } from "@/lib/format";
 import { customerFields, orderStatuses, scheduleFields, timeLabels } from "@/lib/orders";
 import { SelectNative } from "@/components/tremor/select-native";
 
-export type OrderProduct = { id: number; name: string; price: number; processing_time: number; canMake: boolean };
+export type OrderProduct = { id: number; name: string; price: number; processing_time: number };
 export type OrderShipping = { id: number; name: string; price: number };
 /** Items of a saved order, with the copied names and prices. */
 export type SavedItem = { product_name: string; quantity: number; unit_price: number; processing_time: number };
@@ -32,6 +32,8 @@ export function OrderForm({
   savedShipping,
   action,
   deleteId,
+  backHref = "/pesanan",
+  productList,
 }: {
   title: string;
   initial: Record<string, string>;
@@ -44,6 +46,10 @@ export function OrderForm({
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   /** Set when editing: shows Hapus under the fields. */
   deleteId?: number;
+  /** Where Batal and Hapus return: the order page with the month and day the user came from. */
+  backHref?: string;
+  /** Set when editing: the saved products, shown first; each opens its details. */
+  productList?: React.ReactNode;
 }) {
   const editing = !!savedItems;
   const [state, formAction, pending] = useActionState(action, { attempt: 0 });
@@ -54,7 +60,6 @@ export function OrderForm({
   const [schedule, setSchedule] = useState({
     order_date: initial.order_date ?? "",
     deadline: initial.deadline ?? "",
-    work_hours_per_day: initial.work_hours_per_day ?? "1",
   });
 
   const items: SavedItem[] =
@@ -71,7 +76,8 @@ export function OrderForm({
     savedShipping && shippingId === savedShipping.id
       ? { name: savedShipping.name, price: savedShipping.price }
       : (shippings.find((s) => String(s.id) === shippingId) ?? { name: null, price: 0 });
-  const hours = Number(schedule.work_hours_per_day);
+  // New orders use 1 hour per day; an older order keeps the hours it was saved with.
+  const hours = Number(initial.work_hours_per_day || 1);
   const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
   const time =
     items.length && hours > 0 && validDate(schedule.order_date)
@@ -101,7 +107,7 @@ export function OrderForm({
     <FormShell
       key={state.attempt}
       title={title}
-      cancelHref="/pesanan"
+      cancelHref={backHref}
       action={formAction}
       pending={pending}
       message={message}
@@ -111,12 +117,9 @@ export function OrderForm({
             <DeleteButton
               name="pesanan ini"
               label="Hapus pesanan"
-              text="Benang dan bahan yang dipakai pesanan ini mau dikembalikan ke stok?"
-              options={[
-                { label: "Kembalikan ke stok", run: () => deleteOrder(deleteId, true) },
-                { label: "Jangan kembalikan", run: () => deleteOrder(deleteId, false) },
-              ]}
-              onDeleted={() => router.push("/pesanan")}
+              text="Pesanan ini akan dihapus dan tidak bisa dikembalikan."
+              options={[{ label: "Hapus", run: () => deleteOrder(deleteId) }]}
+              onDeleted={() => router.push(backHref)}
             />
           </div>
         )
@@ -158,6 +161,7 @@ export function OrderForm({
         </>
       }
     >
+      {productList}
       {/* Only an existing order has a status; a new one starts as Menunggu. */}
       {initial.status && (
         <div className="grid content-start gap-2">
@@ -202,24 +206,11 @@ export function OrderForm({
 
       {editing ? (
         <section className="grid gap-2 lg:col-span-2">
-          <h2 className="text-sm font-medium text-gray-900">Produk</h2>
-          <ul className="grid gap-2">
-            {savedItems.map((item, index) => (
-              <li key={index} className="flex justify-between gap-3 rounded-md border border-gray-200 px-3 py-2">
-                <span>
-                  {item.product_name} x {item.quantity}
-                </span>
-                <span className="font-medium text-gray-900">{formatRupiah(item.unit_price * item.quantity)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-gray-500">Produk dan jumlah tidak bisa diubah setelah pesanan dibuat.</p>
-          <dl className="grid grid-cols-3 gap-2">
+          <dl className="grid grid-cols-2 gap-2">
             {(
               [
                 ["Tanggal pesanan", schedule.order_date],
                 ["Batas waktu", schedule.deadline || "-"],
-                ["Jam kerja per hari", formatNumber(hours)],
               ] as const
             ).map(([label, value]) => (
               <div key={label}>
@@ -255,7 +246,7 @@ export function OrderForm({
                     // Each product once per order (raise the quantity instead): products used in another row are off.
                     options={products.map((product) => ({
                       value: String(product.id),
-                      label: `${product.name}, ${formatRupiah(product.price)}${product.canMake ? "" : " (stok tidak cukup)"}`,
+                      label: `${product.name}, ${formatRupiah(product.price)}`,
                       disabled: rows.some((other, i) => i !== index && other.id === String(product.id)),
                     }))}
                   />

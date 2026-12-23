@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { signUp } from "@/app/login/actions";
+import { demoSignUp, signUp } from "@/app/login/actions";
 import { FieldError } from "@/components/form-shell";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/tremor/button";
@@ -20,8 +20,9 @@ const fields = [
   { name: "password_repeat", label: "Ulangi kata sandi", type: "password", autoComplete: "new-password" },
 ] as const;
 
-export function RegisterForm() {
-  const [state, formAction, pending] = useActionState(signUp, { attempt: 0 });
+/** demo: shown inside the demo account; after sign-up the demo is signed out and sent to login. */
+export function RegisterForm({ demo = false }: { demo?: boolean }) {
+  const [state, formAction, pending] = useActionState(demo ? demoSignUp : signUp, { attempt: 0 });
   if (state.done)
     return (
       <Card className="grid max-w-sm gap-4">
@@ -37,8 +38,8 @@ export function RegisterForm() {
       <form key={state.attempt} action={formAction} noValidate>
         <div>
           <Logo size="lg" />
-          <h1 className="mt-4 text-xl font-semibold text-gray-900">Daftar akun</h1>
-          <p className="mt-1 text-sm text-gray-500">Nama usaha, nomor WhatsApp dan email tidak boleh sama dengan akun lain.</p>
+          <h1 className="mt-4 text-xl font-semibold text-gray-900">{demo ? "Buat akun" : "Daftar akun"}</h1>
+          <p className="mt-1 text-sm text-gray-500">{demo && "Setelah akun dibuat, mode demo ditutup dan Anda diarahkan ke halaman masuk. "}Nama usaha, nomor WhatsApp dan email tidak boleh sama dengan akun lain.</p>
         </div>
         {state.message && <Callout role="alert" variant="error" title={state.message} />}
         {fields.map((field) => {
@@ -72,12 +73,14 @@ export function RegisterForm() {
         <Button type="submit" isLoading={pending} loadingText="Mendaftar...">
           Daftar
         </Button>
+        {!demo && (
         <p className="text-center text-sm text-gray-500">
           Sudah punya akun?{" "}
           <Link href="/login" className="font-medium text-brand-600 underline-offset-4 hover:underline">
             Masuk
           </Link>
         </p>
+        )}
         {pending && <LoadingScreen text="Mendaftarkan akun..." />}
       </form>
     </Card>

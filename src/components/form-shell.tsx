@@ -1,6 +1,11 @@
 "use client";
 
+import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
+import { RiCalendarLine } from "@remixicon/react";
 import Link from "next/link";
+import { DayPicker } from "react-day-picker";
+import { id as indonesian } from "react-day-picker/locale";
+import "react-day-picker/style.css";
 import { useState } from "react";
 import { LoadingScreen } from "@/components/loading-screen";
 import { PageHeading } from "@/components/page-heading";
@@ -11,6 +16,7 @@ import { Input } from "@/components/tremor/input";
 import { Label } from "@/components/tremor/label";
 import { Textarea } from "@/components/tremor/textarea";
 import { formatMoneyInput } from "@/lib/format";
+import { cx, focusInput, hasErrorInput } from "@/lib/utils";
 import type { Field } from "@/lib/resources";
 
 /** Page title, Cancel and Save (top right on desktop, fixed at the bottom on mobile), error box, fields and an optional side panel. */
@@ -121,12 +127,14 @@ export function FormField({
       </Label>
       {field.kind === "textarea" ? (
         <Textarea {...common} rows={3} />
+      ) : field.kind === "date" ? (
+        <DateInput id={id} name={field.name} defaultValue={value ?? ""} optional={field.optional} hasError={!!error} describedBy={common["aria-describedby"]} onInput={onInput} />
       ) : field.kind === "money" ? (
         <MoneyInput {...common} onChange={undefined} onDigits={onInput} />
       ) : (
         <Input
           {...common}
-          type={field.kind === "text" ? "text" : field.kind === "date" ? "date" : "number"}
+          type={field.kind === "text" ? "text" : "number"}
           inputMode={field.kind === "int" ? "numeric" : field.kind === "decimal" ? "decimal" : undefined}
           min={field.min}
           max={field.max}
@@ -135,6 +143,89 @@ export function FormField({
       )}
       <FieldError id={`${id}-error`} error={error} />
     </div>
+  );
+}
+
+/** YYYY-MM-DD as a Date at local midnight (new Date("2026-12-27") would be UTC and can show the day before). */
+const toDate = (value: string) => {
+  const [y, m, d] = value.split("-").map(Number);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(y, m - 1, d) : undefined;
+};
+const toValue = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const shownDate = new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+
+/** Date field: the whole box opens a calendar (react-day-picker), not only an icon. Sends YYYY-MM-DD under `name`. */
+function DateInput({
+  id,
+  name,
+  defaultValue,
+  optional,
+  hasError,
+  describedBy,
+  onInput,
+}: {
+  id: string;
+  name: string;
+  defaultValue: string;
+  optional?: boolean;
+  hasError: boolean;
+  describedBy?: string;
+  onInput?: (value: string) => void;
+}) {
+  const [value, setValue] = useState(defaultValue);
+  const date = toDate(value);
+  const set = (next: string) => {
+    setValue(next);
+    onInput?.(next);
+  };
+  return (
+    <Popover className="relative">
+      <input type="hidden" name={name} value={value} />
+      <PopoverButton
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={hasError || undefined}
+        className={cx(
+          "flex w-full items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-base shadow-xs outline-hidden transition-all max-lg:min-h-11 sm:text-sm",
+          date ? "text-gray-900" : "text-gray-400",
+          focusInput,
+          hasError && hasErrorInput,
+        )}
+      >
+        <RiCalendarLine aria-hidden className="size-4 shrink-0 text-gray-500" />
+        <span className="truncate">{date ? shownDate.format(date) : "Pilih tanggal"}</span>
+      </PopoverButton>
+      <PopoverPanel anchor="bottom start" className="z-50 rounded-2xl border border-line bg-white p-3 shadow-lg [--anchor-gap:6px]">
+        {({ close }) => (
+          <>
+            <DayPicker
+              mode="single"
+              locale={indonesian}
+              selected={date}
+              defaultMonth={date}
+              captionLayout="dropdown"
+              startMonth={new Date(2020, 0)}
+              endMonth={new Date(new Date().getFullYear() + 3, 11)}
+              onSelect={(picked) => {
+                if (picked) set(toValue(picked));
+                close();
+              }}
+              className="craftoria-calendar"
+            />
+            <div className="mt-1 flex justify-between gap-2 border-t border-line pt-2 text-sm font-semibold">
+              <button type="button" className="rounded-md px-2 py-1 text-brand-700 hover:bg-brand-50" onClick={() => (set(toValue(new Date())), close())}>
+                Hari ini
+              </button>
+              {optional && value && (
+                <button type="button" className="rounded-md px-2 py-1 text-muted hover:bg-field" onClick={() => (set(""), close())}>
+                  Kosongkan
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </PopoverPanel>
+    </Popover>
   );
 }
 

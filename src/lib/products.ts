@@ -1,5 +1,5 @@
 import { priceBreakdown } from "./calc";
-import { parseFields, type Field } from "./resources";
+import { imageExt, ownFile, parseFields, type Field } from "./resources";
 
 export const productFields: Field[] = [
   { name: "name", label: "Nama produk", kind: "text" },
@@ -8,12 +8,7 @@ export const productFields: Field[] = [
   { name: "percentage_profit", label: "Persentase untung (%)", kind: "int", min: 0, max: 1000 },
 ];
 
-const imageExt = /\.(jpe?g|png|webp)$/i;
 const fileExt = /\.(jpe?g|png|webp|pdf)$/i;
-
-/** Uploaded files must sit in the user's own folder: <user id>/<random name>.<ext> */
-const ownFile = (path: string, userId: string, ext: RegExp) =>
-  path.startsWith(`${userId}/`) && /^[\w-]+\.[a-z]+$/i.test(path.slice(userId.length + 1)) && ext.test(path);
 
 export const isWebLink = (value: string) => {
   try {
@@ -79,8 +74,8 @@ export function parseProductForm(formData: FormData, userId: string) {
   };
 }
 
-type YarnRow = { type: string; color: string; code: string; price_per_ball: number; stock: number };
-type MaterialRow = { name: string; price: number; stock: number };
+type YarnRow = { type: string; merk: string; price_per_ball: number };
+type MaterialRow = { name: string; price: number };
 
 export type ProductWithParts = {
   processing_time: number;
@@ -90,9 +85,9 @@ export type ProductWithParts = {
   product_materials: { amount: number; materials: MaterialRow | null }[];
 };
 
-export const yarnName = (yarn: Pick<YarnRow, "type" | "color" | "code">) => `${yarn.type} ${yarn.color} (${yarn.code})`;
+export const yarnName = (yarn: Pick<YarnRow, "type" | "merk">) => `${yarn.type} (${yarn.merk})`;
 
-/** Price parts and what is short for making one piece (F6: each product is checked on its own). */
+/** Price parts of one piece. */
 export function productSummary(product: ProductWithParts) {
   const yarns = product.product_yarns.flatMap((row) => (row.yarns ? [{ ...row.yarns, amount: row.amount }] : []));
   const materials = product.product_materials.flatMap((row) => (row.materials ? [{ ...row.materials, amount: row.amount }] : []));
@@ -103,13 +98,9 @@ export function productSummary(product: ProductWithParts) {
     hourRate: product.hour_rate,
     percentageProfit: product.percentage_profit,
   });
-  const shortages = [
-    ...yarns.filter((yarn) => yarn.amount > yarn.stock).map((yarn) => ({ name: yarnName(yarn), short: yarn.amount - yarn.stock, unit: "gulung" })),
-    ...materials.filter((m) => m.amount > m.stock).map((m) => ({ name: m.name, short: m.amount - m.stock, unit: "" })),
-  ];
-  return { breakdown, shortages };
+  return { breakdown };
 }
 
-/** Supabase select for a product with what it needs and the current stock. */
+/** Supabase select for a product with the yarn and materials it needs, and their prices. */
 export const productWithParts =
-  "id, name, image, processing_time, hour_rate, percentage_profit, product_yarns(yarn_id, amount, yarns(type, color, code, price_per_ball, stock)), product_materials(material_id, amount, materials(name, price, stock))";
+  "id, name, image, processing_time, hour_rate, percentage_profit, product_yarns(yarn_id, amount, yarns(type, merk, price_per_ball)), product_materials(material_id, amount, materials(name, price))";

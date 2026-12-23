@@ -1,4 +1,3 @@
-import { formatNumber } from "./format";
 import { parseFields, type Field } from "./resources";
 
 export const customerFields: Field[] = [
@@ -6,12 +5,13 @@ export const customerFields: Field[] = [
   { name: "customer_contact", label: "Kontak", kind: "text" },
   { name: "customer_address", label: "Alamat", kind: "textarea", optional: true },
   { name: "estimated_send_date", label: "Perkiraan tanggal kirim", kind: "date" },
+  // For example the yarn colors this order needs.
+  { name: "notes", label: "Catatan", kind: "textarea", optional: true },
 ];
 
 export const scheduleFields: Field[] = [
   { name: "order_date", label: "Tanggal pesanan", kind: "date" },
   { name: "deadline", label: "Batas waktu", kind: "date", optional: true },
-  { name: "work_hours_per_day", label: "Jam kerja per hari", kind: "decimal", min: 0.1, max: 24 },
 ];
 
 function parseShipping(formData: FormData, errors: Record<string, string>) {
@@ -68,23 +68,33 @@ export function parseNewOrder(formData: FormData) {
   return { values, errors, shippingId, items };
 }
 
-/** Turns the database's STOCK_SHORT detail into lines such as "Benang Katun susu Cokelat KS-12 kurang 0,5 gulung". */
-export function stockShortLines(detail: string | null | undefined) {
-  try {
-    const rows = JSON.parse(detail ?? "") as { kind: string; name: string; short: number }[];
-    return rows.map((row) =>
-      row.kind === "yarn" ? `Benang ${row.name} kurang ${formatNumber(row.short)} gulung` : `Bahan ${row.name} kurang ${formatNumber(row.short)}`,
-    );
-  } catch {
-    return ["Stok tidak cukup."];
-  }
-}
-
 export const timeLabels = { faster: "Lebih cepat", fits: "Pas", longer: "Lebih lama" } as const;
 
 /** Today's date in Indonesia (WIB), as YYYY-MM-DD. */
 // shortcut: assumes the WIB time zone, change it here if users work in WITA or WIT.
 export const todayInIndonesia = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+export type OrderListState = { view: "kalender" | "daftar"; month: string; day: string };
+
+/** What the order page shows, read from its address (?tampilan=&bulan=&tanggal=); anything unknown falls back to the calendar on today. */
+export function orderListState(params: Record<string, string | string[] | undefined>, today: string): OrderListState {
+  const text = (name: string) => (typeof params[name] === "string" ? (params[name] as string) : "");
+  const valid = (value: string) => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(text("tanggal")) && valid(text("tanggal")) ? text("tanggal") : today;
+  const month = /^\d{4}-\d{2}$/.test(text("bulan")) && valid(`${text("bulan")}-01`) ? text("bulan") : day.slice(0, 7);
+  return { view: text("tampilan") === "daftar" ? "daftar" : "kalender", month, day };
+}
+
+/** The order page address for a state, so a form's Batal and Simpan return to the same month and day. */
+export const orderListHref = (state: OrderListState) =>
+  `/pesanan?${new URLSearchParams({ tampilan: state.view, bulan: state.month, tanggal: state.day })}`;
+
+/** Nearest send date first: today and later soonest first, then past orders, most recent first. Input sorted by send date. */
+export function nearestFirst<T extends { estimated_send_date: string }>(orders: T[], today: string) {
+  const coming = orders.filter((order) => order.estimated_send_date >= today);
+  const past = orders.filter((order) => order.estimated_send_date < today).reverse();
+  return [...coming, ...past];
+}
 
 export const orderTotal = (order: { shipping_price: number; order_items: { unit_price: number; quantity: number }[] }) =>
   order.order_items.reduce((total, item) => total + item.unit_price * item.quantity, order.shipping_price);

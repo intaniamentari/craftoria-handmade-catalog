@@ -7,9 +7,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data } = await (await createClient()).auth.getClaims();
   const role = roleOf(data?.claims);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
-      <DesktopNav admin={role === "admin"} />
-      <main className="grid max-w-6xl content-start gap-5 p-4 pb-24 lg:p-8">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[96px_minmax(0,1fr)]">
+      <DesktopNav admin={role === "admin"} demo={role === "demo"} email={data?.claims.email ?? ""} />
+      <main className="grid min-w-0 content-start gap-5 p-4 pb-24 lg:px-[34px] lg:py-[30px]">
         {role === "demo" && <DemoBar />}
         {children}
       </main>

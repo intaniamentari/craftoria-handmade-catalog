@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Pesanan baru" };
 
 export default async function Page() {
   const options = await orderOptions(await createClient());
-  return <OrderForm title="Pesanan baru" initial={{ order_date: todayInIndonesia(), work_hours_per_day: "1" }} {...options} action={createOrder} />;
+  return <OrderForm title="Pesanan baru" initial={{ order_date: todayInIndonesia() }} {...options} action={createOrder} />;
 }

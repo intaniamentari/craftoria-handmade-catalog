@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/(app)/resource-actions";
-import { customerFields, isOrderStatus, parseNewOrder, parseOrderEdit, scheduleFields, stockShortLines } from "@/lib/orders";
+import { customerFields, isOrderStatus, orderListHref, orderListState, parseNewOrder, parseOrderEdit, scheduleFields, todayInIndonesia } from "@/lib/orders";
 import { productSummary, productWithParts, type ProductWithParts } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,19 +43,18 @@ export async function createOrder(state: FormState, formData: FormData): Promise
     p_estimated_send_date: values.estimated_send_date as string,
     p_order_date: values.order_date as string,
     p_deadline: values.deadline as string,
-    p_work_hours_per_day: values.work_hours_per_day as number,
+    // Not asked in the form: work time is counted at 1 hour per day.
+    p_work_hours_per_day: 1,
+    p_notes: values.notes as string,
     p_items: priced.filter((item) => !!item),
   });
-  if (error?.message === "STOCK_SHORT") {
-    return failed({ message: "Pesanan tidak bisa disimpan karena stok kurang:", lines: stockShortLines(error.details) });
-  }
   if (error) return failed({ message: errorText[error.message] ?? "Gagal menyimpan. Periksa koneksi lalu coba lagi." });
 
   revalidatePath("/", "layout");
   redirect("/pesanan");
 }
 
-export async function updateOrder(id: number, state: FormState, formData: FormData): Promise<FormState> {
+export async function updateOrder(id: number, back: string, state: FormState, formData: FormData): Promise<FormState> {
   if (!Number.isSafeInteger(id)) throw new Error("Bad id");
   const { values, errors, shippingId } = parseOrderEdit(formData);
   const failed = (extra: Partial<FormState>): FormState => ({ attempt: state.attempt + 1, values: sentValues(formData), ...extra });
@@ -79,7 +78,8 @@ export async function updateOrder(id: number, state: FormState, formData: FormDa
   const { data, error } = await supabase.from("orders").update(update as never).eq("id", id).select("id");
   if (error || !data.length) return failed({ message: error ? "Gagal menyimpan. Periksa koneksi lalu coba lagi." : errorText.ORDER_NOT_FOUND });
   revalidatePath("/", "layout");
-  redirect("/pesanan");
+  // Rebuilt from checked values: the bound address comes back from the browser.
+  redirect(orderListHref(orderListState(Object.fromEntries(new URLSearchParams(back.split("?")[1] ?? "")), todayInIndonesia())));
 }
 
 /** Changes only the status, straight from the order card. */
@@ -92,11 +92,11 @@ export async function setOrderStatus(id: number, status: string): Promise<{ mess
   return { message: null };
 }
 
-export async function deleteOrder(id: number, returnStock: boolean) {
+export async function deleteOrder(id: number) {
   if (!Number.isSafeInteger(id)) throw new Error("Bad id");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("delete_order", { p_order_id: id, p_return_stock: returnStock });
-  if (error) return { message: errorText[error.message] ?? "Gagal menghapus. Periksa koneksi lalu coba lagi." };
+  const { data, error } = await supabase.from("orders").delete().eq("id", id).select("id");
+  if (error || !data.length) return { message: error ? "Gagal menghapus. Periksa koneksi lalu coba lagi." : errorText.ORDER_NOT_FOUND };
   revalidatePath("/", "layout");
   return { message: null };
 }

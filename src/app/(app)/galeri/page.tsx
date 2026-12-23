@@ -12,8 +12,8 @@ export default async function Page() {
   if (error) throw new Error(error.message);
   const urls = await signedUrls(data.map((product) => product.image));
   const items = data.map((product) => {
-    const { breakdown, shortages } = productSummary(product as ProductWithParts);
-    return { id: product.id, name: product.name, price: breakdown.price, canMake: shortages.length === 0, imageUrl: product.image ? urls[product.image] : undefined };
+    const { breakdown } = productSummary(product as ProductWithParts);
+    return { id: product.id, name: product.name, price: breakdown.price, imageUrl: product.image ? urls[product.image] : undefined };
   });
   return <Gallery items={items} />;
 }

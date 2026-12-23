@@ -6,12 +6,12 @@ import { useState } from "react";
 import { RiImageLine } from "@remixicon/react";
 import { EmptyState } from "@/components/empty-state";
 import { ListHeader, matchesSearch } from "@/components/list-parts";
-import { Badge } from "@/components/tremor/badge";
-import { Card } from "@/components/tremor/card";
 import { formatRupiah } from "@/lib/format";
 import { cx, focusRing } from "@/lib/utils";
 
-export type GalleryItem = { id: number; name: string; price: number; canMake: boolean; imageUrl?: string };
+const tileColors = ["bg-brand-100", "bg-sun-soft", "bg-sage-soft"];
+
+export type GalleryItem = { id: number; name: string; price: number; imageUrl?: string };
 
 export function Gallery({ items }: { items: GalleryItem[] }) {
   const [search, setSearch] = useState("");
@@ -32,30 +32,23 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
         <EmptyState>Tidak ada produk yang cocok.</EmptyState>
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {shown.map((item) => (
-            <Card key={item.id} asChild className={cx("grid min-w-0 grid-rows-[auto_1fr] overflow-hidden p-0 hover:bg-gray-50", focusRing)}>
-              <Link href={`/produk/${item.id}`}>
-                <div className="relative">
-                  <div className={cx("relative aspect-[10/7] border-b border-gray-200 bg-gray-100", !item.canMake && "grayscale")}>
-                    {item.imageUrl ? (
-                      <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
-                    ) : (
-                      <RiImageLine aria-hidden className="absolute inset-0 m-auto size-8 text-gray-400" />
-                    )}
-                  </div>
-                  {/* Only the problem is flagged; outside the grey photo so it keeps its red. */}
-                  {!item.canMake && (
-                    <Badge variant="error" className="absolute top-2 right-2 bg-red-50 shadow-sm">
-                      Stok tidak cukup
-                    </Badge>
-                  )}
-                </div>
-                <div className="grid min-w-0 content-start gap-1 p-3">
-                  <span className={cx("text-sm font-semibold break-words", item.canMake ? "text-gray-900" : "text-gray-500")}>{item.name}</span>
-                  <span className={cx("text-sm", item.canMake ? "text-gray-700" : "text-gray-500")}>{formatRupiah(item.price)}</span>
-                </div>
-              </Link>
-            </Card>
+          {/* Same tile as "Produk terlaris" on Beranda: colored tile, round photo, serif name, price below. */}
+          {shown.map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/produk/${item.id}`}
+              className={cx("flex min-w-0 flex-col gap-0.5 rounded-[26px] px-2.5 pt-2.5 pb-4 transition hover:brightness-[.97]", tileColors[index % tileColors.length], focusRing)}
+            >
+              <div className="relative mb-2.5 aspect-square w-full overflow-hidden rounded-[18px] bg-white">
+                {item.imageUrl ? (
+                  <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                ) : (
+                  <RiImageLine aria-hidden className="absolute inset-0 m-auto size-8 text-muted" />
+                )}
+              </div>
+              <span title={item.name} className="truncate px-2 font-serif text-[19px] leading-snug text-ink">{item.name}</span>
+              <span className="px-2 text-[13px] font-bold text-muted tabular-nums">{formatRupiah(item.price)}</span>
+            </Link>
           ))}
         </div>
       )}

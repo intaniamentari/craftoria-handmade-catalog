@@ -9,7 +9,6 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/tremor/button";
 import { Callout } from "@/components/tremor/callout";
 import { Card } from "@/components/tremor/card";
-import { signOutToRegister } from "@/app/login/actions";
 import { Input } from "@/components/tremor/input";
 import { Label } from "@/components/tremor/label";
 
@@ -100,23 +99,10 @@ function Section({
 export function AccountForms({
   email,
   profile,
-  demo,
 }: {
   email: string;
   profile: { business_name: string; whatsapp: string } | null;
-  demo: boolean;
 }) {
-  // The shared demo account cannot be changed (the database refuses too), so it only gets the way to a real account.
-  if (demo)
-    return (
-      <Card className="grid max-w-xl justify-items-start gap-3">
-        <h2 className="text-base font-semibold text-gray-900">Ini akun demo</h2>
-        <p className="text-sm text-gray-600">Akun demo dipakai bersama, jadi datanya tidak bisa diubah atau dihapus. Daftar untuk membuat akun Craftoria sendiri.</p>
-        <form action={signOutToRegister}>
-          <Button type="submit">Daftar akun</Button>
-        </form>
-      </Card>
-    );
   return (
     <div className="grid max-w-3xl gap-4">
       {!profile && <Callout variant="warning" title="Lengkapi nama usaha dan nomor WhatsApp Anda." />}

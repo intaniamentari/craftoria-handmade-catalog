@@ -49,7 +49,6 @@ export function UserList({ users, myId }: { users: User[]; myId: string }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((user) => {
             const look = roleLook[user.role as keyof typeof roleLook] ?? roleLook.user;
-            const demo = user.role === "demo";
             return (
               <RecordCard
                 key={user.id}
@@ -67,20 +66,18 @@ export function UserList({ users, myId }: { users: User[]; myId: string }) {
                   ],
                 }}
                 editHref="/pengguna"
-                // The demo account stays as it is, for everyone.
                 onEdit={() => setEditing(user)}
-                clickable={!demo}
               />
             );
           })}
         </div>
       )}
-      {editing && <UserDialog user={editing} self={editing.id === myId} onClose={() => setEditing(null)} />}
+      {editing && <UserDialog user={editing} canDelete={editing.id !== myId && editing.role !== "demo"} onClose={() => setEditing(null)} />}
     </>
   );
 }
 
-function UserDialog({ user, self, onClose }: { user: User; self: boolean; onClose: () => void }) {
+function UserDialog({ user, canDelete, onClose }: { user: User; canDelete: boolean; onClose: () => void }) {
   const [state, formAction, pending] = useActionState(
     async (previous: Parameters<typeof adminSaveProfile>[1], formData: FormData) => {
       const next = await adminSaveProfile(user.id, previous, formData);
@@ -103,8 +100,8 @@ function UserDialog({ user, self, onClose }: { user: User; self: boolean; onClos
             <FormField key={field.name} field={field} value={values[field.name]} error={state.errors?.[field.name]} />
           ))}
           <DialogFooter className="mt-2 gap-2 border-t border-gray-200 pt-4 sm:space-x-0">
-            {/* An admin cannot delete their own account here. */}
-            {!self && (
+            {/* An admin cannot delete their own account or the shared demo account here; the demo profile can be edited. */}
+            {canDelete && (
               <div className="sm:mr-auto">
                 <DeleteButton
                   name={user.email}

@@ -13,7 +13,7 @@ import { signIn, signInDemo } from "./actions";
 
 /** Sign-in card. The real login starts empty; the demo version shows the demo email and signs in on the server, without a password field. */
 export function LoginForm({
-  text = "Masuk untuk mengelola stok, produk dan pesanan.",
+  text = "Masuk untuk mengelola harga bahan, produk dan pesanan.",
   notice,
   email = "",
   demo = false,

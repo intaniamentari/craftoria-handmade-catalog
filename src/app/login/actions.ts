@@ -59,7 +59,7 @@ export async function signOutToRegister() {
 
 export type RegisterState = { attempt: number; values?: Record<string, string>; errors?: Errors; message?: string; done?: string };
 
-export async function signUp(state: RegisterState, formData: FormData): Promise<RegisterState> {
+async function createAccount(state: RegisterState, formData: FormData): Promise<RegisterState & { session?: boolean }> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const profile = parseProfile(formData);
@@ -90,6 +90,20 @@ export async function signUp(state: RegisterState, formData: FormData): Promise<
     if (error.status === 500) return failed({ message: "Nama usaha atau nomor WhatsApp baru saja dipakai akun lain." });
     return failed({ message: "Pendaftaran gagal. Coba lagi sebentar lagi." });
   }
-  if (data.session) redirect("/");
+  if (data.session) return { attempt: state.attempt + 1, session: true };
   return { attempt: state.attempt + 1, done: `Hampir selesai. Buka tautan konfirmasi yang kami kirim ke ${email}, lalu masuk.` };
+}
+
+export async function signUp(state: RegisterState, formData: FormData): Promise<RegisterState> {
+  const result = await createAccount(state, formData);
+  if (result.session) redirect("/");
+  return result;
+}
+
+/** Sign-up from inside the demo: the new account is made, the demo is signed out, and login says what to do next. */
+export async function demoSignUp(state: RegisterState, formData: FormData): Promise<RegisterState> {
+  const result = await createAccount(state, formData);
+  if (!result.session && !result.done) return result;
+  await (await createClient()).auth.signOut();
+  redirect(result.session ? "/login?akun=dibuat" : "/login?akun=cek-email");
 }

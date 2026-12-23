@@ -28,16 +28,19 @@ export function ResourceList({ path, rows }: { path: string; rows: Row[] }) {
         searchLabel={`Cari ${resource.noun}`}
         onAdd={resource.dialog ? () => setEditing({ id: null, initial: {} }) : undefined}
       />
-      {resource.stockField && <StockTabs />}
+      {resource.priceList && <StockTabs />}
       {rows.length === 0 ? (
         <EmptyState>Belum ada {resource.noun}.</EmptyState>
       ) : shown.length === 0 ? (
         <EmptyState>Tidak ada {resource.noun} yang cocok.</EmptyState>
       ) : (
-        <div className="grid gap-3.5 lg:grid-cols-3">
-          {shown.map((row) => (
+        <div
+          className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
+        >
+          {shown.map((row, index) => (
             <RecordCard
               key={row.id}
+              index={index}
               card={resource.card(row)}
               editHref={`/${path}/${row.id}`}
               onEdit={resource.dialog ? () => setEditing({ id: row.id, initial: valuesOf(row) }) : undefined}

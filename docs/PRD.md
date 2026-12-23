@@ -1,19 +1,19 @@
 # Craftoria PRD
 
-Personal craft management: yarn and material stock, crochet products, selling prices and customer orders.
+Personal craft management: yarn and material prices, crochet products, selling prices and customer orders.
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.30 (ready for coding)
+- **Version:** 1.39 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
 ## 1. Goals
 
-1. Know what yarn and materials are in stock.
-2. See at a glance which products can be made with that stock.
-3. Get a correct selling price for every product.
-4. Record orders, with optional shipping and an estimated send date, and reduce stock automatically.
+1. Keep one price list of yarn and materials, so a price changed once updates every product.
+2. Get a correct selling price for every product.
+3. Record orders, with optional shipping, an estimated send date and a note (for example the colors).
+4. No stock is kept: yarn and materials are bought per project, and one product can be made in several colors.
 
 ## 2. Features
 
@@ -28,24 +28,27 @@ This is a private management tool for a crafting business. It is not a website f
   - **demo**: the shared demo account (demo@craftoria.test). It can use all features with the sample data, and from the demo bar it can sign out or go to sign-up to make a real account. It cannot change its business profile, email or password, and cannot be deleted. This is also enforced in the database, so it holds even outside the app.
   - **admin**: manages users only (F10). The menu shows just Pengguna and Akun, and signing in opens Pengguna. An admin has no craft data of their own.
   - The role is set only by the owner, with SQL or the Supabase dashboard (`app_metadata.role`). Users cannot choose or change their own role. No role means user.
+- In the demo account, Akun becomes **Buat akun** (desktop profile menu and the Lainnya page on phones). It shows the sign-up form. After a successful sign-up the demo is signed out and the login page opens with "Akun sudah dibuat. Silakan masuk." (or, when email confirmation is on, a note to open the confirmation link first).
 
-### F2. Yarn stock
-- Add, edit, delete and list yarns: type, color, code, brand (merk), weight per roll, price per roll, stock.
-- Yarn is counted in rolls (gulung): stock, the amount a product needs and the amount an order uses. Parts of a roll are allowed (0.5 gulung). The weight per roll (gram) is only a detail of one roll and is not used in any calculation.
-- If an order used the stock while the form was open, a changed stock is not saved: the app asks to reload the page. Other fields still save normally when the stock is left unchanged.
+### F2. Yarn price list
+- Add, edit, delete and list yarns in a pop-up (like Ongkir): type, brand (merk), weight per roll and price per roll. No color, code, photo or stock: one entry stands for that yarn in any color ("Katun susu", Milky); the colors of an order go in its note.
+- A product counts its yarn in rolls (gulung); parts of a roll are allowed (0.5 gulung). The weight per roll (gram) is only a detail of one roll and is not used in any calculation.
+- Yarns are colored tiles in lilac, blush and yellow in turn, two per row on phones and four on desktop: the type, the brand below it, and the price per roll as the big number ("Rp 15.000 per gulung").
+- Search finds yarns by type and brand.
 
-### F3. Material stock
-- Add, edit, delete and list single-use materials, such as doll eyes and glue: name, price per unit, stock.
-- Quantities may be decimals, so a product can use 0.1 of a bottle of glue.
-- Reusable tools, such as needles and hooks, are not recorded here and do not affect price or availability.
+### F3. Material price list
+- Add, edit, delete and list single-use materials, such as doll eyes and glue: name and price per unit. No stock is kept.
+- A product may use part of a unit, such as 0.1 of a bottle of glue.
+- Reusable tools, such as needles and hooks, are not recorded here and do not affect the price.
+- Materials are colored tiles (blush, sage and yellow in turn, with the yarn-line pattern): the name on top, the price per unit as a big number below.
 
 ### F4. Products
 - Add, edit, delete and list products: name, one photo, processing time in hours (1.5 = 1 h 30 min), hourly rate, profit percentage.
 - Form order: **Foto** first, then name, processing time, hourly rate and profit, then yarns, materials and patterns.
 - Select one or more yarns, with the rolls needed for each (parts of a roll allowed, such as 0.2 gulung).
 - Select zero or more materials, with the quantity needed for each.
+- In the product form's yarn search, each yarn shows as "type (brand)".
 - Each yarn and material can be chosen once per product: choices used in another row are greyed out in the list, and the server refuses duplicates ("Ada yang dipilih dua kali.").
-- Selecting yarn or materials does not reduce stock. It is only used to check whether at least one piece can be made.
 - Add zero or more patterns: uploaded JPEG, PNG, WebP or PDF files (several at once), text with line breaks, or links. Buttons under the patterns: **Tambah teks**, **Tambah tautan** and **Upload file**; **Upload file** opens the FilePond box.
 - Saved text and link patterns are edited in place: clicking anywhere in the card opens it for editing (clicking the link itself still opens the link); **Batal ubah** drops the change. A changed pattern is saved as a new pattern replacing the old one, so it gets the same checks and moves to the end of the list. File patterns cannot be edited, only removed and uploaded again.
 - Any saved pattern can be marked **Hapus** and unmarked with **Batal hapus** before saving.
@@ -60,19 +63,22 @@ This is a private management tool for a crafting business. It is not a website f
 ### F6. Product gallery
 - Show every product with its photo, name and price.
 - Search by product name.
-- A product appears in grey, with a red "Stok tidak cukup" badge at the top right of its photo, when stock cannot make one of it. Products that can be made get no badge. The text is needed because color alone is not accessible.
-- The product page lists which yarns or materials are short, and by how much.
+- Gallery cards use the same tile as "Produk terlaris" on the dashboard (pink, yellow and green tiles in turn, rounded photo, serif name), showing the product name and price.
 
 ### F7. Orders
 - Add, edit, delete and list orders: customer name, contact, optional address, one or more products with quantities. The list can be searched by customer name.
+- **Daftar / Kalender** switch (Kalender by default). Kalender shows one month of send dates in a grid with thin lines, Monday first: a blush weekday row, weekend dates in rose, days of the months before and after faded grey and not clickable, with arrows for the month before and after and **Hari ini**. Each day shows the customer names (up to 2, then "+n lagi") on desktop, and the number of orders on phones. Picking a day lists that day's order cards below. Search and the status filter apply to both views.
+- The view, month and day are kept in the page address (`?tampilan=kalender&bulan=2027-01&tanggal=2027-01-24`). Opening an order carries them along, so **Batal**, **Simpan** and **Hapus** in the order form, and the browser back button, return to the same view, month and day. A wrong or missing value falls back to the calendar on today.
+- The order list is sorted by send date, nearest first: today and later soonest first, then past orders, most recent first.
+- Order cards follow the dashboard panel style: a lilac send-date tile (short month and day, "Jan 7"), the customer name, the products, the status menu (one neutral color for every status), then the shipping chip ("Tanpa ongkir" when none), the item count and the total. Clicking the card opens the order.
 - Each product can be chosen once per order (raise the quantity instead): products used in another row are greyed out, and the server refuses duplicates.
-- Creating an order reduces yarn and material stock by the amounts needed for all its products and quantities.
-- An order cannot be created if any yarn or material is insufficient. The app lists what is short, and by how much.
 - After creation, products and quantities cannot be changed. Customer details, shipping and the send date can.
-- Deleting an order asks what to do with its yarn and materials: "Return to stock", "Do not return" or "Cancel". Nothing is preselected.
+- Deleting an order asks to confirm; it cannot be undone.
+- In an existing order the **products come first**, above the status: each a row with photo, name, quantity and price. Clicking a product slides a read-only panel in from the right (full screen on phones), like a side peek: that product's big photo, quantity and price, yarn (rolls), materials and patterns (text, links, PDF links, pattern pictures shown whole). It shows the product as it is now, not as it was when ordered. A deleted product shows a note instead. Close with the X, Escape or a click beside the panel.
+- **Catatan** (optional, up to 1000 characters) holds anything about the order, for example the yarn colors to use. It can be changed after the order is created.
 - Shipping service is optional. Without one, shipping is Rp 0.
 - Enter the estimated date the order can be sent to the customer.
-- Enter the order date (today by default), an optional deadline, and the working hours per day (1 by default).
+- Enter the order date (today by default) and an optional deadline. Working hours per day is not asked: new orders count 1 hour per day; an older order saved with other hours keeps them in its time check.
 - Show the estimated work time from the products, the time left until the deadline, and the result: "Lebih cepat", "Pas" or "Lebih lama", with the difference in days. "Lebih lama" is a warning and does not block saving. Without a deadline, only the work time is shown.
 - Show product subtotal, shipping and order total.
 - Product and shipping names, prices and processing times are copied into the order when they are added. Later changes to a product or service, or deleting it, do not alter existing orders.
@@ -83,20 +89,26 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 
 | Form | Required | Optional |
 |---|---|---|
-| Yarn | type, color, code, brand, weight per roll, price per roll, stock in rolls | none |
-| Material | name, price per unit, stock | none |
+| Yarn | type, brand, weight per roll, price per roll | none |
+| Material | name, price per unit | none |
 | Shipping | name, price | description |
 | Product | name, processing time, hourly rate, profit %, at least 1 yarn with rolls | photo, materials, patterns |
-| Order | customer name, contact, at least 1 product with quantity, estimated send date, order date (today), working hours per day (1) | address, shipping, deadline |
+| Order | customer name, contact, at least 1 product with quantity, estimated send date, order date (today) | address, note, shipping, deadline |
 
 ### F8. Dashboard (home page)
 - The first page after login. Everything is for the logged-in user only.
-- Summary cards for the current month: number of orders and income (order totals including shipping). Stock problems are not on the dashboard; they show on the Galeri badge and the yarn cards.
-- Bar chart of income per month for the last 6 months, the current month included, grouped by order date.
-- Upcoming sends: orders whose estimated send date is today or in the next 7 days, soonest first. The list does not look at the order status yet, so an order already marked Dikirim or Selesai still shows; past send dates are not shown.
-- Best-selling products: pieces ordered per product name in the last 6 months, highest first, top 5.
+- Layout follows [design-sample.html](design-sample.html). Desktop: a greeting row, then a main column and a 300px panel on the right. Mobile: everything in one column, the panel last.
+- **Greeting:** "Halo, <business name>" (from Akun). The demo account, which has no profile, shows "Halo, Rajut Demo". An account without a business name yet shows "Halo!" and an **Isi nama usaha →** link to Akun. Under it the date ("Selasa, 22 Desember") and how many orders are to be sent in the next 7 days.
+- **Income card** (blush, yarn-line pattern): **Pendapatan <month>** as the big number (order totals including shipping, by order date), a tag with the change from last month ("▲ 17% dari November"; hidden when last month had no income) and a tag with the number of orders this month. Stock problems are not on the dashboard; they show on the Galeri badge and the yarn cards.
+- **Income chart** with **1 bln** (default), **6 bln** and **12 bln**. 1 bln: a bar per day of this month up to today, the best day in rose with its amount; days without income are small dots. 6 and 12 bln: a line per month, the current month marked. A dashed line shows the average. The title sums it up ("Desember: Rp 2,45 jt dalam 22 hari", "Rp 18,3 jt dalam 12 bulan"). The numbers are also in a hidden list for screen readers.
+- **Produk terlaris:** the top 3 products by pieces ordered in the last 6 months (this month included), highest first. Only products still in the catalog count, so each card has its photo (square), name on one line, "N terjual" on the photo, and "<yarn> gulung · <hours> jam". Cards are sand, blush and sage. A yellow **Semua** tile right after the last product (desktop; with fewer than 3 products it fills the free space and reads "Lihat semua di Galeri produk →") and **Lihat galeri →** open the gallery. With no sales: a soft card with the yarn line icon on the yarn-line pattern, "Belum ada produk terjual" and **+ Tambah produk**.
+- **Right panel:**
+  - **Calendar** of the current month (weeks start on Monday) with ‹ › to change month. Past days are grey, today is a rose square, and a dot marks each day with an order to send (orders in Menunggu or Dikerjakan).
+  - **Kirim 7 hari ke depan:** orders in Menunggu or Dikerjakan whose estimated send date is today up to 7 days ahead, soonest first. Each row: a colored date tile (day name and number), the customer, the first product (×quantity, "+N" for more products) and the shipping service. A lilac badge shows the count.
+  - **Pesanan diproses:** all orders in Menunggu or Dikerjakan, oldest order date first. Each row: the customer's initial, name and first product, a 4-step bar (Menunggu, Dikerjakan, Dikirim, Selesai), and "Dikerjakan · Dipesan 16 Des". A blush badge shows the count.
+  - Every row opens the order. On desktop the panel's top lines up with the income card and its bottom with the product cards, and it never scrolls: when the rows do not fit, rows come off the bottom (Pesanan diproses first, at least one row stays in each list) and **Lihat N lainnya →** (or **Lihat N kiriman lainnya →**) opens Pesanan. At most 5 rows per list.
+  - Empty lists show a small soft box with a message and a link: "Tidak ada kiriman" (**Lihat pesanan →**) and "Belum ada pesanan diproses" (**+ Tambah pesanan**). The count badges and calendar dots are hidden then.
 - Months and "today" use Indonesian time (WIB).
-- **Mobile (under 1024px)** shows two cards: first one for the current month (the month name, **Pendapatan** as the big number, and below a line the number of orders, which opens Pesanan), then **Produk terlaris**. The two summary cards, the chart and upcoming sends are shown on desktop only.
 
 ### F9. Account (`/akun`)
 - Change business name and WhatsApp number. A user without a profile (made in the Supabase dashboard) is asked to fill it in.
@@ -109,7 +121,7 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - Lists every account as a card: role tag (Admin, Pengguna, Demo; "· Anda" on your own), email, business name, WhatsApp, sign-up date and last sign-in. Search by email, business name or WhatsApp.
 - Click a card to open a pop-up: change the business name and WhatsApp number (same checks as F9; a name or number used by another account is refused), or **Hapus akun**.
 - Deleting asks first, then removes the account's files, then the account and all its data, like F9. It cannot be undone.
-- The demo account card cannot be opened, and the database refuses changes to it. An admin cannot delete their own account here.
+- The demo account card opens too: an admin can set its business name and WhatsApp (its Beranda greeting then uses that name). **Hapus akun** is not shown for the demo account, and the database refuses to delete it. An admin cannot delete their own account here.
 - For anyone who is not an admin the page does not exist (404), and the database functions refuse them (`NOT_ADMIN`).
 - An admin cannot change email, password or role of other accounts here; that stays in the Supabase dashboard.
 
@@ -142,21 +154,22 @@ Every flow the app supports, step by step. Messages are shown in Indonesian.
 5. The account page shows no forms, only a note and **Daftar akun** (sign out, open sign-up).
 
 **Sign out**
-- **Keluar** in Lainnya (mobile) or the sidebar (desktop), or in the demo bar. Goes to `/login`.
+- **Keluar** in Lainnya (mobile), in the profile menu at the bottom of the sidebar (desktop), or in the demo bar. Goes to `/login`.
 
 **Add or edit yarn**
-1. Stok > Benang, then **Tambah benang** beside the search box, or click a yarn card. The form opens as its own page.
-2. Fill in the form, **Simpan**. Errors show under each field; the form keeps what was typed. On success the list opens.
-3. **Batal** goes back to the list without saving.
+1. Bahan > Benang, then **Tambah benang** beside the search box, or click a yarn card. The form opens as its own page.
+2. Optional: add a **Foto** of the yarn (cut to a small square). On an edit, **Hapus foto** removes the saved one.
+3. Fill in the form, **Simpan**. Errors show under each field; the form keeps what was typed. On success the list opens.
+4. **Batal** goes back to the list without saving.
 
 **Add or edit material or shipping** (forms with few fields)
-1. Stok > Bahan or Lainnya > Ongkir, then **Tambah bahan** / **Tambah ongkir**, or click a card. The form opens in a pop-up over the list: a dialog in the center on desktop, a sheet from the bottom on mobile.
+1. Bahan > Bahan or Lainnya > Ongkir, then **Tambah bahan** / **Tambah ongkir**, or click a card. The form opens in a pop-up over the list: a dialog in the center on desktop, a sheet from the bottom on mobile.
 2. Fill in the form, **Simpan**. Errors show under each field inside the pop-up, which stays open. On success the pop-up closes and the list shows the change.
 3. **Batal**, Escape or clicking outside closes it without saving (not while saving).
 
 **Delete yarn, material or shipping**
 1. Open the card's form (click the card), **Hapus** at the bottom (in the pop-up: bottom left), then confirm. The list opens again.
-2. A yarn or material still used by a product or an order is not deleted: "Tidak bisa dihapus karena masih dipakai produk atau pesanan."
+2. A yarn or material still used by a product is not deleted: "Tidak bisa dihapus karena masih dipakai produk."
 
 **Add or edit a product**
 1. Galeri, then **Tambah produk**, or open a product.
@@ -165,30 +178,30 @@ Every flow the app supports, step by step. Messages are shown in Indonesian.
 4. **Simpan**. Errors show under each field. On success the gallery opens.
 
 **Delete a product**
-1. On the product page, **Hapus**, then confirm. The product, its patterns and files are deleted; stock does not change; existing orders keep its name and price.
+1. On the product page, **Hapus**, then confirm. The product, its patterns and files are deleted; existing orders keep its name and price.
 
 **Create an order**
 1. Pesanan, then **Tambah pesanan**.
-2. Fill in customer, pick products with quantities, optional shipping, dates and working hours. Totals and the time check ("Lebih cepat", "Pas", "Lebih lama") update while typing.
-3. **Simpan**. If stock is short, the order is not saved and the app lists each short yarn or material and by how much. On success stock is reduced and the order list opens.
+2. Fill in customer, an optional note (for example the colors), pick products with quantities, optional shipping and dates. Totals and the time check ("Lebih cepat", "Pas", "Lebih lama") update while typing.
+3. **Simpan**. On success the order list opens.
 
 **Edit an order**
-1. Open the order. Products and quantities are shown but locked; customer details, shipping and dates can change. **Simpan**.
+1. Open the order. Products and quantities are shown but locked; customer details, the note, shipping and dates can change. **Simpan**.
 
 **Change an order's status**
 1. Statuses, in order: **Menunggu** (gray, every new order), **Dikerjakan** (blue), **Dikirim** (yellow), **Selesai** (green). Any status can be picked at any time.
 2. On the order card: the status pill at the top right is a dropdown; picking one saves at once without opening the order. If saving fails, the old status comes back with a short message under it.
 3. In the order form (editing only): the **Status** field, saved with **Simpan**.
-4. Changing the status does not change stock, prices or dates.
+4. Changing the status does not change prices or dates.
 
 **Filter orders by status**
 1. Above the order cards: **Semua**, **Menunggu**, **Dikerjakan**, **Dikirim**, **Selesai**, each with how many orders it has. The chosen one is filled pink.
 2. The filter works together with the search box. On mobile the buttons scroll sideways.
 
 **Delete an order**
-1. Open the order (click its card), **Hapus pesanan** under the fields. The question offers "Kembalikan ke stok", "Jangan kembalikan" and "Batal"; nothing is preselected.
+1. Open the order (click its card), **Hapus pesanan** under the fields, then confirm with **Hapus** (or **Batal**).
 
-**Change profile, email or password** (`/akun`, in the sidebar or Lainnya)
+**Change profile, email or password** (`/akun`, from the sidebar profile menu or Lainnya)
 1. Each part has its own **Simpan** button and a green message on success.
 2. Profile: business name and WhatsApp number; one already used by another account gets a message under the field.
 3. Email: a link is sent to the new address; the email changes after it is opened.
@@ -204,7 +217,7 @@ Every flow the app supports, step by step. Messages are shown in Indonesian.
 2. Search by email, business name or WhatsApp. Click a card to open its pop-up.
 3. Change business name or WhatsApp, **Simpan**. Errors show in the pop-up; on success it closes and the card shows the change.
 4. Or **Hapus akun** (bottom left), then confirm. The account's files, then the account and all its data are deleted, and the card disappears. Not shown for your own account.
-5. The demo card cannot be opened.
+5. The demo card opens like the others, to change its business name and WhatsApp; it has no **Hapus akun**.
 
 **Owner: set up accounts and roles** (Supabase dashboard, project craftoria)
 1. Create an account in Authentication > Users > Add user (tick Auto Confirm User), or sign up in the app. Passwords are typed there by the owner, never put in code, chat or files.
@@ -227,17 +240,6 @@ order total    = sum(product price x quantity) + shipping price
 - Rounding examples: 57,511 becomes 57,600; 57,500 stays 57,500.
 - Shipping is not rounded.
 - Profit applies to labor but not to shipping.
-- A product can be made when every yarn and material it needs has enough stock for one piece. Each product is checked on its own, so two products may rely on the same stock.
-
-**Stock rules**
-
-- Order need, per yarn or material = sum(amount per piece x quantity) over every product in the order. Products that share a yarn are added together before checking.
-- The order can be created only when stock >= order need for every yarn and material.
-- Creating an order is the only action that reduces stock automatically. Deleting an order with "Return to stock" is the only action that adds it back. The user can still correct stock by hand, for example after buying yarn.
-- Checking stock, reducing it and saving the order with its items happen in one database transaction: all of it succeeds or none of it does. Returning stock and deleting the order work the same way.
-- Each order records the yarn and materials it used. A return uses those recorded amounts, even if the product was changed later.
-
-Example: a doll needs 2 rolls and stock is 3 rolls. The gallery shows it as available. An order for 1 is created and leaves 1 roll; an order for 2 is refused because 1 roll is short.
 
 **Order time check**
 
@@ -277,7 +279,7 @@ Every table has an `id` (bigint) and `created_at`. Login accounts are held by Su
 
 Deleting an account (`delete_my_account()`) deletes the user's orders, then products, then the `auth.users` row; everything else is removed by cascade. Orders and products go first because their usage rows point to yarn and materials and would otherwise block the delete.
 
-**Roles** are kept in `auth.users.raw_app_meta_data ->> 'role'` (`admin`, `demo`, or empty for user), which reaches the app in the login token. `app_role()` reads it in the database. A trigger (`lock_demo_account`) refuses any change of email, password or pending email change for a demo account; to change them, the owner first removes the role with SQL and puts it back afterwards (see the owner flow). Current accounts: demo@craftoria.test (demo), the owner's own account (user) and admin@craftoria.com (admin). Profile rules and `delete_my_account()` refuse the demo role.
+**Roles** are kept in `auth.users.raw_app_meta_data ->> 'role'` (`admin`, `demo`, or empty for user), which reaches the app in the login token. `app_role()` reads it in the database. A trigger (`lock_demo_account`) refuses any change of email, password or pending email change for a demo account; to change them, the owner first removes the role with SQL and puts it back afterwards (see the owner flow). Current accounts: demo@craftoria.test (demo), the owner's own account (user) and admin@craftoria.com (admin). Profile rules and `delete_my_account()` refuse the demo role, so the demo user cannot change its own profile; an admin can set it with `admin_save_profile` (since 1.32).
 
 **orders.status**: text, one of `menunggu`, `dikerjakan`, `dikirim`, `selesai`, default `menunggu` (checked by the database).
 
@@ -286,15 +288,14 @@ Deleting an account (`delete_my_account()`) deletes the user's orders, then prod
 | Table | Column | Type | Notes |
 |---|---|---|---|
 | `yarns` | type | text | |
-| | color | text | |
-| | code | text | |
+| | color | text | optional |
+| | code | text | optional |
 | | merk | text | |
 | | weight_per_ball | int | grams in one roll, > 0; a detail only |
 | | price_per_ball | int | per roll, >= 0 |
-| | stock | numeric | rolls, >= 0 |
+| | image | text | optional; storage path of the square thumbnail |
 | `materials` | name | text | |
 | | price | int | per unit, >= 0 |
-| | stock | numeric | >= 0 |
 | `shippings` | name | text | |
 | | description | text | optional |
 | | price | int | >= 0 |
@@ -321,55 +322,54 @@ Deleting an account (`delete_my_account()`) deletes the user's orders, then prod
 | | estimated_send_date | date | |
 | | order_date | date | default today |
 | | deadline | date | optional, not before order_date |
-| | work_hours_per_day | numeric | > 0 and <= 24, default 1 |
+| | work_hours_per_day | numeric | > 0 and <= 24, default 1; the app always saves 1 (not in the form) |
+| | notes | text | optional, up to 1000 characters |
 | `order_items` | order_id | bigint | FK |
 | | product_id | bigint | FK, emptied if the product is deleted |
 | | product_name | text | copied from the product |
 | | quantity | int | > 0 |
 | | unit_price | int | copied product price |
 | | processing_time | numeric | hours per piece, copied from the product |
-| `order_yarns` | order_id | bigint | FK, unique with yarn_id |
-| | yarn_id | bigint | FK |
-| | amount | numeric | rolls used by the order, > 0 |
-| `order_materials` | order_id | bigint | FK, unique with material_id |
-| | material_id | bigint | FK |
-| | amount | numeric | total used by the order, > 0 |
 
 **Deleting**
 
-- Deleting a product also removes its pattern rows and its yarn and material selections. Stock does not change.
+- Deleting a product also removes its pattern rows and its yarn and material selections.
 - Stored files are deleted when their product or pattern is deleted, or when a photo is replaced.
-- Deleting an order removes only the order with its item and usage rows. Stock is returned only if the user chooses "Return to stock".
+- Deleting an order removes the order with its items.
 - A product or shipping service used by an order can be deleted. The order keeps its copied names and prices.
-- A yarn or material used by a product or an order cannot be deleted; the app explains why.
+- A yarn or material used by a product cannot be deleted; the app explains why.
 
 ## 5. Design
 
-- **Logo:** a yarn ball. The mark is a cream yarn ball with wine stitch lines and a loose thread, on a wine square (#a00a3f) with round corners. It is the browser tab icon (`src/app/icon.svg`) and the phone home-screen icon (`src/app/apple-icon.tsx`, 180px PNG). Mark plus the name "Craftoria" in the system font, dark wine (#520521), is the logo at the top of the desktop sidebar and on the login, demo and sign-up pages (`Logo` in `src/components/logo.tsx`). The mobile menu shows no logo.
-- **Font:** the device system font, like iOS: San Francisco on iPhone and Mac, Segoe UI on Windows, Roboto on Android. Nothing is downloaded.
-- **Text sizes:** Apple's text styles (Human Interface Guidelines), with iOS sizes on mobile and macOS sizes on desktop, in px:
+- **Logo:** a yarn ball. The mark is a cream yarn ball with wine stitch lines and a loose thread, on a wine square (#a00a3f) with round corners. It is the browser tab icon (`src/app/icon.svg`) and the phone home-screen icon (`src/app/apple-icon.tsx`, 180px PNG). Mark plus the name "Craftoria", dark wine (#520521), is the logo on the login, demo and sign-up pages (`Logo` in `src/components/logo.tsx`). The desktop menu shows the light version of the mark (rose ball on a blush square) and links to Beranda. The mobile menu shows no logo.
+- **Wide screens:** pages fill the whole width (no maximum width). On the dashboard the chart gets wider but keeps its height, product photos stop growing taller at 256px (wider photos are cropped), and from 1536px the right panel is 340px.
+- **Small desktops (1024–1279px):** the whole page shows the 1280px layout scaled down (80% at 1024, in steps of 5%), so the menu, cards and right panel keep the same proportions as at 1280.
+- **Sidebar (desktop):** a rose icon rail (design system), 96px wide, rounded, with 18px space around it; it stays in place while the page scrolls. The logo mark at the top, then icon buttons (48px, rounded): Beranda, Pesanan, Galeri produk; a thin line; then Benang, Bahan, Ongkir. An admin sees only Pengguna. The open page is a white button with a rose icon. Each button has its name for screen readers, and the name shows in a small dark label beside it on hover and keyboard focus. At the bottom, the account button opens a menu to the right with the email, **Akun** (**Buat akun** in the demo) and **Keluar**. Beranda (house), Pesanan (page), Galeri produk (four squares) and Benang (yarn ball) use the line icons from the design sample; the others are Remix icons.
+- **Cards:** the Tremor Card everywhere, 16px padding on mobile and 24px on desktop (list cards keep their own compact rows).
+- **Font:** design system pair, self-hosted with `next/font` (no request to Google from the browser): **DM Serif Display** (one weight, 400) for page and card titles (every h1 and h2), **Nunito Sans** for everything else. Fake bold is turned off, so the serif never looks smeared.
+- **Text sizes:** the Tailwind sizes point at these styles, in px. Mobile keeps Apple's iOS sizes; desktop uses the design system's sizes:
 
 | Style | Used for | Mobile (iOS) | Desktop (macOS) |
 |---|---|---|---|
-| Large Title, bold | Page titles, sale price | 34 / 41 | 26 / 32 |
-| Title 1 | Summary numbers, order total | 28 / 34 | 22 / 26 |
-| Title 2 | (spare) | 22 / 28 | 17 / 22 |
-| Title 3 | Question titles, app name in the sidebar | 20 / 25 | 15 / 20 |
-| Body | All other text, fields, buttons | 17 / 22 | 13 / 16 |
-| Footnote | Hints, small labels, badges | 13 / 18 | 11 / 14 |
+| Large Title | Page titles, sale price | 34 / 41 | 34 / 38 |
+| Title 1 | Summary numbers, order total | 28 / 34 | 22 / 28 |
+| Title 2 | (spare) | 22 / 28 | 20 / 26 |
+| Title 3 | Question titles | 20 / 25 | 18 / 24 |
+| Body | All other text, fields, buttons | 17 / 22 | 15 / 22 |
+| Footnote | Hints, small labels, badges | 13 / 18 | 13 / 18 |
 
-  Size / line height. Letter spacing follows Apple's tables. On desktop the smallest text uses macOS Subheadline (11) instead of Footnote (10), which is too small to read on a web page.
-- **Components:** [Tremor](https://www.tremor.so/) (Tremor Raw, copied into `src/components/tremor`), with Remix icons. Charts use Tremor BarChart and BarList.
-- **Visual reference:** Tremor's own look: white cards, gray borders and text, in light mode only. Our pink `#BB0C4A` replaces Tremor's blue as the accent. [design-system.html](design-system.html) still shows the layout rules below, but its colors and fonts are out of date.
-- **Lists:** always cards, never tables. Clicking anywhere on a card opens its form; there is no menu on cards, and **Hapus** lives in the form. Product cards lead with the photo. Shipping cards are simple, top to bottom: the name (20px, semibold, clearly smaller than the 30px page title); the price (18px, semibold, pink); then the description (delivery time) in gray, when there is one. Order and user cards have a tag at the top (shipping name, role), small labels above values, and a footer split in two.
-- **Stock cards** (yarn and material) are one compact row: on the left the name with one line under it (yarn: code and brand; material: price per unit), on the right the stock as the big number with its unit under it ("3,4 / gulung"). Yarn cards show no price or weight. Problems stand out: a yarn under 1 roll gets a yellow left edge, yellow number and "Hampir habis"; any stock at 0 gets a red left edge, red number and "Habis". Stock that is fine has no badge. Materials are only flagged at 0, because their units differ.
+  Size / line height. On mobile, letter spacing follows Apple's tables. The dashboard uses the exact sizes of the design sample.
+- **Components:** [Tremor](https://www.tremor.so/) (Tremor Raw, copied into `src/components/tremor`), with Remix icons. The dashboard chart is drawn as its own SVG to match the design sample.
+- **Visual reference:** [design-sample.html](design-sample.html) is the design system: rose rail, blush and pastel tiles (sand, sage, lilac), soft rounded cards (tiles 22px, cards 26px), DM Serif Display with Nunito Sans, in light mode only. The dashboard and the menu follow it fully; the other pages pick up its fonts and colors and keep the Tremor layout below. [design-system.html](design-system.html) still shows the layout rules below, but its colors and fonts are out of date.
+- **Lists:** always cards, never tables. Clicking anywhere on a card opens its form; there is no menu on cards, and **Hapus** lives in the form. Product cards lead with the photo. Order and user cards have a tag at the top (shipping name, role), small labels above values, and a footer split in two.
+- **Price list cards:** yarn and material cards are colored tiles with the price as the big number (F3). Shipping cards (four per row on desktop) are tiles in lilac, sage and yellow in turn: the name and description on top, the price as the big number below.
 - **Component style:** Tremor defaults. Features in Tremor examples that are not in this PRD, such as order status, filters and export, are not copied.
 
 One app, the same features and data, with two layouts:
 
 | Part | Mobile, under 1024px | Desktop admin, 1024px and up |
 |---|---|---|
-| Menu | 5 tabs at the bottom: Beranda, Galeri, Stok, Pesanan, Lainnya | Sidebar on the left |
+| Menu | 5 tabs at the bottom: Beranda, Galeri, Bahan, Pesanan, Lainnya | Sidebar on the left (see Sidebar below) |
 | Product cards | 2 per row | 4 per row |
 | Yarn, material, shipping and order cards | 1 per row | 3 per row |
 | Forms | One column, full screen | Two columns, price always beside them |
@@ -384,13 +384,14 @@ One app, the same features and data, with two layouts:
 | Cards | white, border `#E5E7EB` (gray-200) |
 | Headings and body text | `#111827` (gray-900) |
 | Secondary text | `#6B7280` (gray-500), 4.8:1 on white |
-| Accent: primary button (white text), links, active menu, focus ring, charts | `#BB0C4A` (brand-500), 6.4:1 with white |
-| "Stok tidak cukup" and "Habis" badges, errors | Tremor error (red), always with text |
-| "Hampir habis" badge | Tremor warning (yellow), always with text |
+| Accent: primary button (white text), links, desktop menu, focus ring, charts | Rose `#C1446A` (brand-500), 4.9:1 with white; links in small text use Rose dark `#9E2F52` (brand-600), 7.0:1 |
+| Dashboard text and tints | Ink `#3B2A30`, muted `#715F64` (4.9:1 or more on every tint), lines `#F0DCD9`, field `#F7EFED`, blush `#FCE3E9`, sand `#FBF1E6`, sage `#E6EDDF`, lilac `#EFE7F6`, yellow tile `#F9D978` |
+| Errors | Tremor error (red), always with text |
 
-The accent is a full scale (`brand-50` to `brand-950`) around `#BB0C4A`, used wherever Tremor uses blue.
+The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (100 is Blush, 200 is Pink), used wherever Tremor uses blue.
 
 **Form details**
+- Date fields: a box with a calendar icon showing the date in Indonesian ("Min, 27 Desember 2026") or "Pilih tanggal". Clicking anywhere in the box opens a calendar (react-day-picker) under or over it, with month and year menus, the chosen day in rose, and **Hari ini**; optional dates also get **Kosongkan**. Choosing a day closes it. The form sends YYYY-MM-DD.
 - Lists of rows (yarns, materials, order products): the section title and the amount heading ("Jumlah (gulung)", "Jumlah") share one line, lined up with the columns below; each row has no label of its own on screen (screen readers still get one).
 - FilePond boxes are compact: about 52px tall when empty, with text at the form's size. The product photo box is at most 384px wide; the pattern file box is full width. On a narrow phone both fill the width.
 - Saved pattern cards turn light gray on hover to show they can be clicked.
@@ -419,7 +420,7 @@ The accent is a full scale (`brand-50` to `brand-950`) around `#BB0C4A`, used wh
 
 - Build only the features listed here and follow the design above.
 - Update this PRD and its version history whenever a feature is added or changed.
-- Write unit tests for each feature. At minimum: product price, order total, copied names and prices, stock availability, stock reduction, refusing an order when stock is short, the order time check, and deleting an order with and without returning stock.
+- Write unit tests for each feature. At minimum: product price, order total, copied names and prices, price list cards, and the order time check.
 - Never commit or push to git automatically.
 
 ## 8. Not in version 1
@@ -483,3 +484,12 @@ The accent is a full scale (`brand-50` to `brand-950`) around `#BB0C4A`, used wh
 | 1.28 | 2026-12-22 | Smaller upload boxes: about 52px tall with normal-size text; the photo box is at most 384px wide. |
 | 1.29 | 2026-12-22 | Yarn ball logo: tab icon, phone icon, and logo in the sidebar and on the login, demo and sign-up pages. Sign-up heading is now "Daftar akun" under the logo. |
 | 1.30 | 2026-12-22 | Live site fix: the Supabase URL and publishable key have built-in fallbacks, so the site runs on Vercel without those settings. |
+| 1.31 | 2026-12-22 | Sidebar in Tremor's dashboard style: white, grouped menu, pink text for the open page, profile menu with Akun and Keluar at the bottom. Dashboard card padding evened out. |
+| 1.32 | 2026-12-22 | Pages fill wide screens; the dashboard chart and photos keep a fixed height there. Admin can edit the demo account's business name and WhatsApp on Pengguna (not delete it). Restored F9, F10, loading screens and user flows, which an edit earlier in this version removed by mistake. Small desktops (1024–1279px) show the 1280px layout scaled down. Greeting always has a name: business name, "Rajut Demo" for the demo account, or "Halo!" with a link to fill it in. Design system from design-sample.html built in: DM Serif Display and Nunito Sans, rose color scale, desktop text 15px. Desktop menu is a rose icon rail. New dashboard: greeting, income card with change from last month, 1/6/12-month chart, top 3 products with photos, and a right panel with calendar, "Kirim 7 hari ke depan" and "Pesanan diproses" that matches the cards' height without scrolling. Upcoming sends now skip orders already Dikirim or Selesai. Mobile shows the whole dashboard in one column.  gallery cards match the Produk terlaris tiles; the Semua tile fills free space. Stock pages use colored tiles; demo gets Buat akun; menu icons from the design sample. |
+| 1.33 | 2026-12-22 | Yarns can have a photo, cut to a small square thumbnail; it shows before the yarn name in the product form's yarn search. Order cards: one neutral color for the status menu, no progress bar. |
+| 1.34 | 2026-12-23 | Stok benang: white cards with the yarn photo and the stock side by side on desktop (no empty space), a list with photos on phones. All date fields use a calendar (react-day-picker, in Indonesian) that opens when the whole field is clicked, with **Hari ini** and, for optional dates, **Kosongkan**. "Jam kerja per hari" removed from the order form; orders count 1 hour per day. |
+| 1.35 | 2026-12-23 | No stock: yarn and materials are a price list that products pick from, so one product can be made in any color and a price changed once updates every product. Yarn color and code are optional. Orders no longer check, reduce or return stock; the gallery has no "Stok tidak cukup" badge. Orders get an optional **Catatan** (for example the colors). Menu "Stok" is now "Bahan". Shipping cards are lilac, yellow and sage tiles. |
+| 1.36 | 2026-12-23 | Yarn has no color, code or photo; it is added and edited in a pop-up like Ongkir and shown as a lilac, blush or yellow tile. Material tiles are blush, sage and yellow. Shipping cards are four per row on desktop. |
+| 1.37 | 2026-12-23 | Orders: a Daftar / Kalender switch; the calendar shows orders on their send date. The order list is sorted nearest send date first, and its date tile shows the month. |
+| 1.38 | 2026-12-23 | The calendar is the default order view, with grid lines, faded days of the next and previous month, and rose weekend dates. Leaving an order (Batal, Simpan, Hapus or back) returns to the same view, month and day. |
+| 1.39 | 2026-12-23 | Order detail: the products come first; clicking one opens a side panel with its photo, yarn, materials and patterns. |

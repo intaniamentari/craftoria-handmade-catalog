@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
 import { PageHeading } from "@/components/page-heading";
+import { Lines } from "@/components/lines";
 import { Badge } from "@/components/tremor/badge";
 import { Button } from "@/components/tremor/button";
 import { Card } from "@/components/tremor/card";
@@ -86,31 +87,27 @@ export type CardContent = {
   footer: [string, string][];
 };
 
-/** Stock card, one compact row: name on the left, stock as the big number on the right. Only a problem gets a badge and a colored edge. */
-export type StockCardContent = {
-  kind: "stock";
+/** Price list card (yarn, material): a colored tile with the name on top and the price as a big number below. */
+export type PriceCardContent = {
+  kind: "price";
   name: string;
   subtitle?: string;
-  stock: string;
+  value: string;
   unit?: string;
-  /** low: less than 1 left; out: none left. */
-  status: "ok" | "low" | "out";
+  /** Tile colors, taken in turn. */
+  colors: (keyof typeof priceTiles)[];
 };
 
-/** Simple card, top to bottom: name, the main value, then a short note. Used for shipping. */
-export type ItemCardContent = {
-  kind: "item";
-  name: string;
-  value: string;
-  note?: string;
-};
 
 const badgeVariant = { pink: "default", green: "success", dark: "neutral" } as const;
-const stockLook = {
-  ok: { edge: "", number: "text-gray-900", badge: null },
-  low: { edge: "border-l-4 border-l-yellow-500", number: "text-yellow-700", badge: { variant: "warning", text: "Hampir habis" } },
-  out: { edge: "border-l-4 border-l-red-500", number: "text-red-600", badge: { variant: "error", text: "Habis" } },
-} as const;
+
+/** Price tile colors, like the status tiles of the design sample. */
+const priceTiles = {
+  purple: { bg: "bg-lilac", lines: "text-[#ddd0ec]" },
+  pink: { bg: "bg-brand-100", lines: "text-[#f4c5d2]" },
+  yellow: { bg: "bg-sun-soft", lines: "text-[#efdc95]" },
+  green: { bg: "bg-sage-soft", lines: "text-[#cfdac4]" },
+};
 
 export type DeleteOption = { label: string; run: () => Promise<{ message: string | null }> };
 
@@ -121,8 +118,11 @@ export function RecordCard({
   onEdit,
   clickable = true,
   action,
+  index = 0,
 }: {
-  card: CardContent | StockCardContent | ItemCardContent;
+  card: CardContent | PriceCardContent;
+  /** Position in the list; picks a price tile's color. */
+  index?: number;
   editHref: string;
   /** Opens a pop-up instead of the edit page. */
   onEdit?: () => void;
@@ -132,73 +132,53 @@ export function RecordCard({
   action?: React.ReactNode;
 }) {
   const name = "kind" in card ? card.name : card.pairs[0][1];
-  const look = "kind" in card && card.kind === "stock" ? stockLook[card.status] : null;
   const router = useRouter();
-  if ("kind" in card && card.kind === "item")
+  if ("kind" in card) {
+    const tile = priceTiles[card.colors[index % card.colors.length]];
     return (
-      <Card asChild className={cx("relative grid content-start gap-1 px-4 py-3.5", clickable && "hover:border-gray-300 hover:bg-gray-50")}>
-        <article>
-          {clickable && <EditCover name={name} onClick={() => (onEdit ? onEdit() : router.push(editHref))} />}
-          <h2 className="text-xl font-semibold break-words text-gray-900">{card.name}</h2>
-          <p className="text-lg font-semibold text-brand-600 tabular-nums">{card.value}</p>
-          {card.note && <p className="text-sm text-gray-500">{card.note}</p>}
-        </article>
-      </Card>
+      <article className={cx("relative isolate grid min-h-44 content-between gap-6 overflow-hidden rounded-[26px] px-6 py-5 text-ink", tile.bg, clickable && "transition hover:brightness-[.97]")}>
+        <Lines className={cx("-z-10", tile.lines)} />
+        {clickable && <EditCover name={name} onClick={() => (onEdit ? onEdit() : router.push(editHref))} />}
+        <div className="min-w-0">
+          <h2 className="font-sans text-[15px] font-semibold break-words">{card.name}</h2>
+          {card.subtitle && <p className="text-[13px] text-muted">{card.subtitle}</p>}
+        </div>
+        <p className="text-[22px] leading-none font-extrabold tracking-tight tabular-nums lg:text-[32px]">
+          {card.value}
+          {card.unit && <span className="ml-1.5 text-sm font-semibold tracking-normal text-muted">{card.unit}</span>}
+        </p>
+      </article>
     );
-  const stockCard = "kind" in card;
+  }
   return (
-    <Card asChild className={cx("relative grid p-0", stockCard ? "content-center" : "grid-rows-[auto_1fr_auto]", clickable && "hover:border-gray-300 hover:bg-gray-50", look?.edge)}>
+    <Card asChild className={cx("relative grid grid-rows-[auto_1fr_auto] p-0", clickable && "hover:border-gray-300 hover:bg-gray-50")}>
       <article>
         {clickable && <EditCover name={name} onClick={() => (onEdit ? onEdit() : router.push(editHref))} />}
-        {(stockCard || card.tag) && (
-        <div className={cx("flex items-center justify-between gap-3 px-4", stockCard ? "py-3" : "pt-3 pb-2")}>
-          {stockCard ? (
-            <>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-base font-semibold break-words text-gray-900">{card.name}</h2>
-                {card.subtitle && <p className="text-sm text-gray-500">{card.subtitle}</p>}
-                {look!.badge && (
-                  <Badge variant={look!.badge.variant} className="mt-1.5">
-                    {look!.badge.text}
-                  </Badge>
-                )}
-              </div>
-              <p className={cx("shrink-0 text-right text-2xl leading-tight font-semibold tabular-nums", look!.number)}>
-                {card.stock}
-                {card.unit && <span className="block text-xs font-medium text-gray-500">{card.unit}</span>}
-              </p>
-            </>
-          ) : (
-            <>
-              <Badge variant={badgeVariant[card.tone ?? "pink"]}>{card.tag}</Badge>
-              {/* Above the card-wide button, so it gets its own clicks. */}
-              {action && <div className="relative z-10">{action}</div>}
-            </>
-          )}
-        </div>
+        {card.tag && (
+          <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
+            <Badge variant={badgeVariant[card.tone ?? "pink"]}>{card.tag}</Badge>
+            {/* Above the card-wide button, so it gets its own clicks. */}
+            {action && <div className="relative z-10">{action}</div>}
+          </div>
         )}
-        {!stockCard && (
-          <dl className={cx("grid content-start gap-3 px-4 pb-4", !card.tag && "pt-4")}>
-            {card.pairs.map(([label, value], index) => (
-              <div key={label}>
-                <dt className="text-xs text-gray-500">{label}</dt>
-                <dd className={index === 0 ? "text-base font-semibold break-words text-gray-900" : "text-sm font-medium break-words whitespace-pre-line text-gray-900"}>
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {!stockCard && (
-          <dl className="grid grid-cols-2 border-t border-gray-200">
-            {card.footer.map(([label, value]) => (
-              <div key={label} className="px-4 py-2.5 not-first:border-l not-first:border-gray-200">
-                <dt className="text-xs text-gray-500">{label}</dt>
-                <dd className="text-sm font-semibold text-gray-900">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <dl className={cx("grid content-start gap-3 px-4 pb-4", !card.tag && "pt-4")}>
+          {card.pairs.map(([label, value], index) => (
+            <div key={label}>
+              <dt className="text-xs text-gray-500">{label}</dt>
+              <dd className={index === 0 ? "text-base font-semibold break-words text-gray-900" : "text-sm font-medium break-words whitespace-pre-line text-gray-900"}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="grid grid-cols-2 border-t border-gray-200">
+          {card.footer.map(([label, value]) => (
+            <div key={label} className="px-4 py-2.5 not-first:border-l not-first:border-gray-200">
+              <dt className="text-xs text-gray-500">{label}</dt>
+              <dd className="text-sm font-semibold text-gray-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </article>
     </Card>
   );
@@ -209,7 +189,7 @@ function EditCover({ name, onClick }: { name: string; onClick: () => void }) {
   return <button type="button" onClick={onClick} aria-label={`Ubah ${name}`} className={cx("absolute inset-0 cursor-pointer rounded-[inherit]", focusRing)} />;
 }
 
-/** Hapus inside a form: asks first, with one button per option (an order asks whether stock comes back). */
+/** Hapus inside a form: asks first, with one button per option (several ways to delete). */
 export function DeleteButton({
   name,
   text,

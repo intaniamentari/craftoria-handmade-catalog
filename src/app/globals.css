@@ -5,8 +5,9 @@
 @custom-variant dark (@media not all);
 
 @theme {
-  /* The device's own font: San Francisco on iPhone and Mac, Segoe UI on Windows, Roboto on Android. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Design system (docs/design-sample.html): Nunito Sans for text, DM Serif Display for h1 and h2. */
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
 
   /* Apple text styles (Human Interface Guidelines): each Tailwind size points at one style,
      iOS sizes on mobile, macOS sizes from 1024px. Values are set on :root below. */
@@ -32,18 +33,32 @@
   --text-3xl--line-height: var(--type-large-title-lh);
   --text-3xl--letter-spacing: var(--type-large-title-ls);
 
-  /* Craftoria pink, used wherever Tremor uses blue. 500 is #BB0C4A. */
-  --color-brand-50: #fdf2f6;
-  --color-brand-100: #fce7ef;
-  --color-brand-200: #f9cfe0;
-  --color-brand-300: #f4a6c4;
-  --color-brand-400: #e06b97;
-  --color-brand-500: #bb0c4a;
-  --color-brand-600: #a00a3f;
-  --color-brand-700: #850935;
-  --color-brand-800: #6b072b;
-  --color-brand-900: #520521;
-  --color-brand-950: #33030f;
+  /* Craftoria rose, used wherever Tremor uses blue. 500 is Rose #C1446A, 100 Blush, 200 Pink, 600 Rose dark (text). */
+  --color-brand-50: #fdf2f5;
+  --color-brand-100: #fce3e9;
+  --color-brand-200: #f7b6c6;
+  --color-brand-300: #ee97b0;
+  --color-brand-400: #d9668a;
+  --color-brand-500: #c1446a;
+  --color-brand-600: #9e2f52;
+  --color-brand-700: #82263f;
+  --color-brand-800: #661d33;
+  --color-brand-900: #4a1525;
+  --color-brand-950: #2e0c17;
+
+  /* Design-system tints and text, named as in the design sample. */
+  --color-ink: #3b2a30;
+  --color-muted: #715f64; /* 4.9:1 or more on every tint below */
+  --color-line: #f0dcd9;
+  --color-field: #f7efed;
+  --color-sand: #fbf1e6;
+  --color-lilac: #efe7f6;
+  --color-lilac-ink: #6b4e8a;
+  --color-sage-soft: #e6eddf;
+  --color-sage-ink: #566848;
+  --color-sun: #f9d978;
+  --color-sun-ink: #5e4400;
+  --color-sun-soft: #faf0cb;
 
   /* Tremor's animations, from its Next.js setup guide. */
   --animate-hide: hide 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -96,22 +111,27 @@
   --type-large-title: 34px;   --type-large-title-lh: 41px; --type-large-title-ls: 0.4px;
 }
 
-/* macOS: Subheadline 11/14 (Footnote 10 is too small to read on a web page), Body 13/16, Title 3 15/20,
-   Title 2 17/22, Title 1 22/26, Large Title 26/32. */
+/* Desktop, from the design system: text 15px, small 13px, card titles 22px, page titles 34px. */
 @media (width >= 64rem) {
   :root {
-    --type-footnote: 11px;      --type-footnote-lh: 14px;    --type-footnote-ls: 0.06px;
-    --type-body: 13px;          --type-body-lh: 16px;        --type-body-ls: -0.08px;
-    --type-title3: 15px;        --type-title3-lh: 20px;      --type-title3-ls: -0.23px;
-    --type-title2: 17px;        --type-title2-lh: 22px;      --type-title2-ls: -0.43px;
-    --type-title1: 22px;        --type-title1-lh: 26px;      --type-title1-ls: -0.26px;
-    --type-large-title: 26px;   --type-large-title-lh: 32px; --type-large-title-ls: 0.22px;
+    --type-footnote: 13px;      --type-footnote-lh: 18px;    --type-footnote-ls: 0;
+    --type-body: 15px;          --type-body-lh: 22px;        --type-body-ls: 0;
+    --type-title3: 18px;        --type-title3-lh: 24px;      --type-title3-ls: 0;
+    --type-title2: 20px;        --type-title2-lh: 26px;      --type-title2-ls: 0;
+    --type-title1: 22px;        --type-title1-lh: 28px;      --type-title1-ls: -0.2px;
+    --type-large-title: 34px;   --type-large-title-lh: 38px; --type-large-title-ls: -0.3px;
   }
 }
 
 @layer base {
   html {
     @apply bg-white font-sans text-gray-900 antialiased;
+    /* DM Serif has one weight; never fake a bold one. */
+    font-synthesis: none;
+  }
+  h1,
+  h2 {
+    @apply font-serif font-normal;
   }
 }
 
@@ -139,3 +159,24 @@
   color: var(--color-brand-600);
   text-decoration-color: var(--color-brand-300);
 }
+
+/* Small desktops (1024–1279px) show the 1280px layout scaled down, so the menu, cards and panel keep the same proportions.
+   Zoom also shrinks 100dvh, so full-height parts divide by --zoom. */
+@media (64rem <= width < 68rem) { html { zoom: 0.8; --zoom: 0.8; } }
+@media (68rem <= width < 72rem) { html { zoom: 0.85; --zoom: 0.85; } }
+@media (72rem <= width < 76rem) { html { zoom: 0.9; --zoom: 0.9; } }
+@media (76rem <= width < 80rem) { html { zoom: 0.95; --zoom: 0.95; } }
+
+/* react-day-picker in the brand colors */
+.rdp-root.craftoria-calendar {
+  --rdp-accent-color: var(--color-brand-500);
+  --rdp-accent-background-color: var(--color-brand-50);
+  --rdp-today-color: var(--color-brand-600);
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  font-size: 14px;
+}
+.craftoria-calendar .rdp-selected .rdp-day_button { background: var(--color-brand-500); color: #fff; font-weight: 700; }
+.craftoria-calendar .rdp-caption_label, .craftoria-calendar .rdp-dropdown { font-weight: 700; color: var(--color-ink); }

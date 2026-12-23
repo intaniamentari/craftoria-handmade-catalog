@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DeleteProduct } from "@/components/delete-product";
 import { ProductForm } from "@/components/product-form";
-import { Callout } from "@/components/tremor/callout";
-import { formatNumber } from "@/lib/format";
-import { productSummary, productWithParts, type ProductWithParts } from "@/lib/products";
+import { productWithParts } from "@/lib/products";
 import { currentUserId, signedUrls } from "@/lib/supabase/server";
 import { saveProduct } from "../actions";
 import { productOptions } from "../options";
@@ -26,22 +24,9 @@ export default async function Page({ params }: PageProps<"/produk/[id]">) {
 
   const files = product.patterns.filter((p) => p.type === "image" || p.type === "pdf").map((p) => p.pattern);
   const urls = await signedUrls([product.image, ...files]);
-  const { shortages } = productSummary(product as ProductWithParts);
 
   return (
     <>
-      {shortages.length > 0 && (
-        <Callout variant="error" title="Stok tidak cukup untuk membuat 1 produk">
-          <ul className="list-disc pl-5">
-            {shortages.map((item) => (
-              <li key={item.name}>
-                {item.name} kurang {formatNumber(item.short)}
-                {item.unit && ` ${item.unit}`}
-              </li>
-            ))}
-          </ul>
-        </Callout>
-      )}
       <ProductForm
         title={product.name}
         userId={userId}

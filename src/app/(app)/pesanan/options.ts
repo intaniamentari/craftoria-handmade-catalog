@@ -10,8 +10,8 @@ export async function orderOptions(supabase: Awaited<ReturnType<typeof createCli
   if (products.error || shippings.error) throw new Error((products.error ?? shippings.error)!.message);
   return {
     products: products.data.map((product) => {
-      const { breakdown, shortages } = productSummary(product as ProductWithParts);
-      return { id: product.id, name: product.name, price: breakdown.price, processing_time: product.processing_time, canMake: shortages.length === 0 };
+      const { breakdown } = productSummary(product as ProductWithParts);
+      return { id: product.id, name: product.name, price: breakdown.price, processing_time: product.processing_time };
     }),
     shippings: shippings.data,
   };

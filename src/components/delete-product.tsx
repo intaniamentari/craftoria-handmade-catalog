@@ -26,7 +26,7 @@ export function DeleteProduct({ id, name }: { id: number; name: string }) {
         open={open}
         onOpenChange={setOpen}
         title={`Hapus ${name}?`}
-        text="Produk, pola dan file-nya dihapus. Stok tidak berubah. Pesanan yang sudah ada tetap menyimpan nama dan harganya."
+        text="Produk, pola dan file-nya dihapus. Pesanan yang sudah ada tetap menyimpan nama dan harganya."
       >
         <Button
           variant="destructive"

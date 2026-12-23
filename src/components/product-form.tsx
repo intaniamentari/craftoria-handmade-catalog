@@ -119,7 +119,7 @@ export function ProductForm({
       after={after}
       aside={
         <>
-          <h2 className="text-sm text-gray-500">Harga jual</h2>
+          <h2 className="font-sans text-sm text-gray-500">Harga jual</h2>
           <p className="mb-2 text-3xl font-semibold text-gray-900" aria-live="polite">
             {formatRupiah(price.price)}
           </p>

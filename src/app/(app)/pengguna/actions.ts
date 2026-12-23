@@ -25,12 +25,7 @@ export async function adminSaveProfile(userId: string, state: AccountState, form
   const { error } = await supabase.rpc("admin_save_profile", { p_user: userId, p_business_name: data.business_name, p_whatsapp: data.whatsapp });
   if (error)
     return failed({
-      message:
-        error.code === "23505"
-          ? "Nama usaha atau nomor WhatsApp sudah dipakai akun lain."
-          : error.message === "DEMO_LOCKED"
-            ? "Akun demo tidak bisa diubah."
-            : "Profil gagal disimpan. Coba lagi.",
+      message: error.code === "23505" ? "Nama usaha atau nomor WhatsApp sudah dipakai akun lain." : "Profil gagal disimpan. Coba lagi.",
     });
   revalidatePath("/pengguna");
   return { attempt: state.attempt + 1, done: "Profil tersimpan." };

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { parseProductForm, productSummary } from "./products";
+import { parseProductForm, productSummary, yarnName } from "./products";
 
 const user = "1b2c3d4e-0000-4000-8000-000000000000";
 const form = (entries: [string, string][]) => {
@@ -52,12 +52,15 @@ it("requires a yarn and refuses duplicates, zero amounts, bad links and other us
   expect(parseProductForm(form([...base, ["pattern_file", `${user}/../x.pdf`]]), user).errors.patterns).toBeDefined();
 });
 
-it("prices the PRD example and lists what is short for one piece", () => {
-  const { breakdown, shortages } = productSummary({
+it("prices the PRD example", () => {
+  const { breakdown } = productSummary({
     processing_time: 2, hour_rate: 10000, percentage_profit: 30,
-    product_yarns: [{ amount: 2, yarns: { type: "Katun", color: "Cokelat", code: "KS-12", price_per_ball: 15000, stock: 1.5 } }],
-    product_materials: [{ amount: 2, materials: { name: "Mata boneka", price: 500, stock: 2 } }],
+    product_yarns: [{ amount: 2, yarns: { type: "Katun", merk: "Milky", price_per_ball: 15000 } }],
+    product_materials: [{ amount: 2, materials: { name: "Mata boneka", price: 500 } }],
   });
   expect(breakdown).toEqual({ yarn: 30000, material: 1000, labor: 20000, profit: 15300, rounding: 0, price: 66300 });
-  expect(shortages).toEqual([{ name: "Katun Cokelat (KS-12)", short: 0.5, unit: "gulung" }]);
+});
+
+it("names a yarn by type and brand", () => {
+  expect(yarnName({ type: "Katun susu", merk: "Milky" })).toBe("Katun susu (Milky)");
 });

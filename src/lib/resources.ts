@@ -1,5 +1,5 @@
-import type { CardContent, ItemCardContent, StockCardContent } from "@/components/list-parts";
-import { formatNumber, formatRupiah } from "./format";
+import type { CardContent, PriceCardContent } from "@/components/list-parts";
+import { formatRupiah } from "./format";
 
 export type Field = {
   name: string;
@@ -13,6 +13,12 @@ export type Field = {
 
 type Row = Record<string, string | number | null>;
 
+export const imageExt = /\.(jpe?g|png|webp)$/i;
+
+/** Uploaded files must sit in the user's own folder: <user id>/<random name>.<ext> */
+export const ownFile = (path: string, userId: string, ext: RegExp) =>
+  path.startsWith(`${userId}/`) && /^[\w-]+\.[a-z]+$/i.test(path.slice(userId.length + 1)) && ext.test(path);
+
 export type Resource = {
   path: string;
   table: "yarns" | "materials" | "shippings";
@@ -22,9 +28,9 @@ export type Resource = {
   fields: Field[];
   /** Few fields: add and edit in a pop-up on the list instead of a separate page. */
   dialog?: boolean;
-  /** Stock that orders change. Saving an old form must not overwrite it. */
-  stockField?: string;
-  card: (row: Row) => CardContent | StockCardContent | ItemCardContent;
+  /** Yarn and materials: the price list products pick from (tabs on mobile, 4 cards per row). */
+  priceList?: boolean;
+  card: (row: Row) => CardContent | PriceCardContent;
 };
 
 const num = (row: Row, name: string) => Number(row[name]);
@@ -33,48 +39,44 @@ export const resources: Resource[] = [
   {
     path: "benang",
     table: "yarns",
-    title: "Stok benang",
+    title: "Benang",
     noun: "benang",
-    stockField: "stock",
+    dialog: true,
+    priceList: true,
     fields: [
       { name: "type", label: "Jenis", kind: "text" },
-      { name: "color", label: "Warna", kind: "text" },
-      { name: "code", label: "Kode", kind: "text" },
       { name: "merk", label: "Merk", kind: "text" },
-      // Weight is only a detail of one roll; stock and usage are counted in rolls.
+      // Weight is only a detail of one roll; products count yarn in rolls.
       { name: "weight_per_ball", label: "Berat per gulung (gram)", kind: "int", min: 1 },
       { name: "price_per_ball", label: "Harga per gulung (Rp)", kind: "money", min: 0 },
-      { name: "stock", label: "Stok (gulung)", kind: "decimal", min: 0 },
     ],
     card: (row) => ({
-      kind: "stock",
-      name: `${row.type} ${row.color}`,
-      subtitle: `${row.code} · ${row.merk}`,
-      stock: formatNumber(num(row, "stock")),
-      unit: "gulung",
-      // Under 1 roll left counts as nearly out ("Hampir habis").
-      status: num(row, "stock") <= 0 ? "out" : num(row, "stock") < 1 ? "low" : "ok",
+      kind: "price",
+      // No color: one entry stands for the yarn in any color; an order's colors go in its note.
+      name: String(row.type),
+      subtitle: String(row.merk),
+      value: formatRupiah(num(row, "price_per_ball")),
+      unit: "per gulung",
+      colors: ["purple", "pink", "yellow"],
     }),
   },
   {
     path: "bahan",
     table: "materials",
-    title: "Stok bahan",
+    title: "Bahan",
     noun: "bahan",
     dialog: true,
-    stockField: "stock",
+    priceList: true,
     fields: [
       { name: "name", label: "Nama bahan", kind: "text" },
       { name: "price", label: "Harga per satuan (Rp)", kind: "money", min: 0 },
-      { name: "stock", label: "Stok", kind: "decimal", min: 0 },
     ],
     card: (row) => ({
-      kind: "stock",
+      kind: "price",
       name: String(row.name),
-      subtitle: `${formatRupiah(num(row, "price"))} per satuan`,
-      stock: formatNumber(num(row, "stock")),
-      // Material units differ (pieces, bottles), so only "none left" is flagged.
-      status: num(row, "stock") <= 0 ? "out" : "ok",
+      value: formatRupiah(num(row, "price")),
+      unit: "per satuan",
+      colors: ["pink", "green", "yellow"],
     }),
   },
   {
@@ -89,10 +91,11 @@ export const resources: Resource[] = [
       { name: "price", label: "Harga (Rp)", kind: "money", min: 0 },
     ],
     card: (row) => ({
-      kind: "item",
+      kind: "price",
       name: String(row.name),
+      subtitle: row.description ? String(row.description) : undefined,
       value: formatRupiah(num(row, "price")),
-      note: row.description ? String(row.description) : undefined,
+      colors: ["purple", "green", "yellow"],
     }),
   },
 ];
@@ -138,6 +141,6 @@ export function parseFields(fields: Field[], formData: FormData) {
 
 /** Text shown when a database error has a known cause. */
 export function databaseErrorMessage(code: string | undefined) {
-  if (code === "23503") return "Tidak bisa dihapus karena masih dipakai produk atau pesanan.";
+  if (code === "23503") return "Tidak bisa dihapus karena masih dipakai produk.";
   return "Gagal menyimpan. Periksa koneksi lalu coba lagi.";
 }

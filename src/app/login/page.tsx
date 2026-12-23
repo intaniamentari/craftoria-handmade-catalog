@@ -6,12 +6,14 @@ export const metadata: Metadata = { title: "Masuk" };
 
 const notices: Record<string, { variant: "success" | "error"; title: string }> = {
   dihapus: { variant: "success", title: "Akun dan semua data Anda sudah dihapus." },
+  dibuat: { variant: "success", title: "Akun sudah dibuat. Silakan masuk." },
+  "cek-email": { variant: "success", title: "Akun sudah dibuat. Buka tautan konfirmasi di email Anda, lalu masuk." },
   gagal: { variant: "error", title: "Tautan tidak berlaku atau sudah dipakai. Masuk, atau daftar lagi." },
 };
 
 export default async function Page({ searchParams }: PageProps<"/login">) {
   const { akun, tautan } = await searchParams;
-  const notice = notices[akun === "dihapus" ? "dihapus" : tautan === "gagal" ? "gagal" : ""];
+  const notice = notices[typeof akun === "string" && akun in notices && akun !== "gagal" ? akun : tautan === "gagal" ? "gagal" : ""];
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       <LoginForm

@@ -8,3 +8,11 @@ export const formatMoneyInput = (typed: string) => {
   const digits = typed.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
+
+/** Short rupiah for charts: 2450000 → "2,45 jt", 150000 → "150 rb". */
+export const shortRupiah = (value: number) =>
+  value >= 1_000_000
+    ? `${(value / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} jt`
+    : value >= 1000
+      ? `${Math.round(value / 1000)} rb`
+      : String(value);

@@ -46,7 +46,6 @@ export function ResourceForm({
   return (
     // The key remounts the fields after a failed save, so they show what was sent.
     <FormShell key={state.attempt} title={title} cancelHref={`/${path}`} action={formAction} pending={pending} message={state.message} after={after}>
-      {resource.stockField && <input type="hidden" name="original_stock" value={initial[resource.stockField] ?? ""} />}
       {resource.fields.map((field) => (
         <FormField key={field.name} field={field} value={values[field.name]} error={state.errors?.[field.name]} />
       ))}
@@ -88,7 +87,6 @@ export function ResourceDialog({
             </DialogDescription>
           </DialogHeader>
           <input type="hidden" name="in_dialog" value="1" />
-          {resource.stockField && <input type="hidden" name="original_stock" value={initial[resource.stockField] ?? ""} />}
           {state.message && <Callout role="alert" variant="error" title={state.message} />}
           {resource.fields.map((field) => (
             <FormField key={field.name} field={field} value={values[field.name]} error={state.errors?.[field.name]} />
