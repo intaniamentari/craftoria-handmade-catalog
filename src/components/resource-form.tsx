@@ -91,10 +91,18 @@ export function ResourceDialog({
           {resource.fields.map((field) => (
             <FormField key={field.name} field={field} value={values[field.name]} error={state.errors?.[field.name]} />
           ))}
-          <DialogFooter className="mt-2 gap-2 border-t border-gray-200 pt-4 sm:space-x-0">
+          {/* Phones: Batal and Simpan in one row, Hapus as red text under them. */}
+          <DialogFooter className="mt-2 grid grid-cols-[auto_1fr] gap-2 border-t border-gray-200 pt-4 sm:flex sm:space-x-0">
             {id !== null && (
-              <div className="sm:mr-auto">
+              <div className="order-last col-span-2 sm:order-none sm:mr-auto">
                 <DeleteButton
+                  phoneLink
+                  label={
+                    <>
+                      <span className="sm:hidden">Hapus {resource.noun} ini</span>
+                      <span className="max-sm:hidden">Hapus</span>
+                    </>
+                  }
                   name={resource.noun}
                   text="Data ini akan dihapus dan tidak bisa dikembalikan."
                   options={[{ label: "Hapus", run: () => deleteResource(path, id) }]}

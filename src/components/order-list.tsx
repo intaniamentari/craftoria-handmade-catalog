@@ -106,7 +106,7 @@ export function OrderList({ orders, initial }: { orders: OrderRow[]; initial: Or
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Saring menurut status" className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+        <div role="group" aria-label="Saring menurut status" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-wrap lg:px-0">
           {[{ value: "semua" as const, label: "Semua", total: orders.length }, ...orderStatuses.map((status) => ({ ...status, total: count(status.value) }))].map((option) => (
             <button
               key={option.value}

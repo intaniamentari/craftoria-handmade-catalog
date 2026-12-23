@@ -196,12 +196,15 @@ export function DeleteButton({
   options,
   onDeleted,
   label = "Hapus",
+  phoneLink,
 }: {
   name: string;
   text: string;
   options: DeleteOption[];
   onDeleted: () => void;
-  label?: string;
+  label?: React.ReactNode;
+  /** On phones the button is plain red text across the width, below the other buttons. */
+  phoneLink?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -214,8 +217,14 @@ export function DeleteButton({
       else onDeleted();
     });
   return (
-    <div className="grid justify-items-start gap-2">
-      <Button type="button" variant="secondary" className="text-red-600" onClick={() => setOpen(true)} disabled={pending}>
+    <div className={cx("grid justify-items-start gap-2", phoneLink && "max-sm:justify-items-stretch")}>
+      <Button
+        type="button"
+        variant="secondary"
+        className={cx("text-red-600", phoneLink && "max-sm:border-transparent max-sm:bg-transparent max-sm:font-bold max-sm:shadow-none")}
+        onClick={() => setOpen(true)}
+        disabled={pending}
+      >
         <RiDeleteBinLine aria-hidden className="size-4 shrink-0" />
         {label}
       </Button>

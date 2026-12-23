@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.41 (ready for coding)
+- **Version:** 1.43 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -127,7 +127,7 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - An admin cannot change email, password or role of other accounts here; that stays in the Supabase dashboard.
 
 ### Loading screens
-- While a page loads its data, the content area shows a spinner with "Memuat..."; the menu stays usable.
+- While a page loads its data, the content area shows a spinner with "Memuat..."; the menu stays usable. This also happens inside a section, e.g. opening an order from the list, a product, or a new-item form.
 - While something is saved or deleted, a loading screen covers the whole page so nothing is clicked twice: every add and edit form, deleting a product, order, yarn, material or shipping service, logging in, signing up, saving the account page, and deleting the account.
 - Signing out has no loading screen; it takes under a second.
 
@@ -169,7 +169,7 @@ Every flow the app supports, step by step. Messages are shown in Indonesian.
 3. **Batal**, Escape or clicking outside closes it without saving (not while saving).
 
 **Delete yarn, material or shipping**
-1. Open the card's form (click the card), **Hapus** at the bottom (in the pop-up: bottom left), then confirm. The list opens again.
+1. Open the card's form (click the card), **Hapus** at the bottom (in the pop-up: bottom left; on phones Batal and Simpan share one row and Hapus is red text under them, e.g. "Hapus benang ini"), then confirm. The list opens again.
 2. A yarn or material still used by a product is not deleted: "Tidak bisa dihapus karena masih dipakai produk."
 
 **Add or edit a product**
@@ -345,7 +345,7 @@ Deleting an account (`delete_my_account()`) deletes the user's orders, then prod
 - **Logo:** a yarn ball. The mark is a cream yarn ball with wine stitch lines and a loose thread, on a wine square (#a00a3f) with round corners. It is the browser tab icon (`src/app/icon.svg`) and the phone home-screen icon (`src/app/apple-icon.tsx`, 180px PNG). Mark plus the name "Craftoria", dark wine (#520521), is the logo on the login, demo and sign-up pages (`Logo` in `src/components/logo.tsx`). The desktop menu shows the light version of the mark (rose ball on a blush square) and links to Beranda. The mobile menu shows no logo.
 - **Wide screens:** pages fill the whole width (no maximum width). On the dashboard the chart gets wider but keeps its height, product photos stop growing taller at 256px (wider photos are cropped), and from 1536px the right panel is 340px.
 - **Touch screens:** phones and tablets have no hover, so every link and button dims and shrinks a little while it is pressed. This shows the tap was felt. Desktops with a mouse keep their hover styles.
-- **Phones:** every page fits the screen width and scrolls only up and down. Only rows meant to swipe, like the status filters on Pesanan, scroll sideways.
+- **Phones:** every page fits the screen width and scrolls only up and down. Only rows meant to swipe, like the status filters on Pesanan, scroll sideways, without a visible scroll bar.
 - **Small desktops (1024–1279px):** the whole page shows the 1280px layout scaled down (80% at 1024, in steps of 5%), so the menu, cards and right panel keep the same proportions as at 1280.
 - **Sidebar (desktop):** a rose icon rail (design system), 96px wide, rounded, with 18px space around it; it stays in place while the page scrolls. The logo mark at the top, then icon buttons (48px, rounded): Beranda, Pesanan, Galeri produk; a thin line; then Benang, Bahan, Ongkir. An admin sees only Pengguna. The open page is a white button with a rose icon. Each button has its name for screen readers, and the name shows in a small dark label beside it on hover and keyboard focus. At the bottom, the account button opens a menu to the right with the email, **Akun** (**Buat akun** in the demo) and **Keluar**. Beranda (house), Pesanan (page), Galeri produk (four squares) and Benang (yarn ball) use the line icons from the design sample; the others are Remix icons.
 - **Cards:** the Tremor Card everywhere, 16px padding on mobile and 24px on desktop (list cards keep their own compact rows).
@@ -498,3 +498,5 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.39 | 2026-12-23 | Order detail: the products come first; clicking one opens a side panel with its photo, yarn, materials and patterns. |
 | 1.40 | 2026-12-23 | Touch screens: links and buttons dim and shrink a little while pressed. |
 | 1.41 | 2026-12-23 | Phones: income chart drawn at real size with weekly bars for 1 bln; pages no longer scroll sideways (order calendar fits). |
+| 1.42 | 2026-12-23 | Phones: pop-up Hapus is red text under Batal and Simpan; the status filter row on Pesanan has no scroll bar. |
+| 1.43 | 2026-12-23 | "Memuat..." also shows when opening a page inside a section (an order from the list, a product, a new-item form). |

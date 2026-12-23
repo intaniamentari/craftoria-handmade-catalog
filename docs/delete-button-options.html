@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftoria · Tombol Hapus di HP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  /* Preview only: phone options for the buttons at the bottom of the Benang / Bahan / Ongkir pop-up. The app does not use this file. */
+  :root { --rose: #C1446A; --ink: #3B2A30; --muted: #715F64; --line: #F0DCD9; --field: #F7EFED; --red: #dc2626;
+    --serif: "DM Serif Display", Georgia, serif; --sans: "Nunito Sans", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbf7f6; color: var(--ink); font: 400 15px/1.5 var(--sans); }
+  .wrap { padding: 28px 20px 64px; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; }
+  h1 { font-size: 30px; }
+  .lead { color: var(--muted); margin: 4px 0 24px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px; }
+  .opt { width: 375px; }
+  .opt > b { display: block; font-size: 17px; }
+  .opt > p { margin: 2px 0 10px; color: var(--muted); font-size: 14px; min-height: 42px; }
+  .sheet { width: 375px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px 16px 0 0; padding: 20px 20px 24px; display: grid; gap: 14px; }
+  .sheet h2 { font-family: var(--sans); font-weight: 700; font-size: 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 6px; }
+  .input { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; }
+  .foot { border-top: 1px solid #e5e7eb; padding-top: 16px; display: grid; gap: 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 6px; font-weight: 600; font-size: 15px; border: 1px solid #e5e7eb; background: #f9fafb; color: #111827; }
+  .save { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .del { color: var(--red); background: #fff; }
+  .del-soft { color: var(--red); background: #fef2f2; border-color: #fecaca; }
+  .icon { width: 44px; padding: 0; }
+  .link { color: var(--red); font-weight: 700; text-align: center; padding: 8px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+  .x { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--red); }
+  svg { width: 18px; height: 18px; }
+  .rec { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #E6EDDF; color: #566848; font: 800 12px var(--sans); vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tombol Hapus di HP</h1>
+  <p class="lead">Bagian bawah pop-up Benang, Bahan dan Ongkir saat mengubah data. Desktop tetap seperti sekarang.</p>
+  <div class="grid">
+    <section class="opt">
+      <b>A. Satu baris, ikon tempat sampah <span class="rec">disarankan</span></b>
+      <p>Hapus jadi tombol ikon kecil di kiri, Batal dan Simpan di sebelahnya. Satu baris, rapi.</p>
+      <div class="sheet" data-form><div class="foot" style="grid-template-columns:44px auto 1fr"><span class="btn del icon" data-trash></span><span class="btn" style="padding:0 16px">Batal</span><span class="btn save">Simpan</span></div></div>
+    </section>
+    <section class="opt">
+      <b>B. Simpan penuh, lalu Batal + Hapus</b>
+      <p>Simpan paling atas selebar layar. Di bawahnya Batal dan Hapus sama besar.</p>
+      <div class="sheet" data-form><div class="foot"><span class="btn save">Simpan</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="btn">Batal</span><span class="btn del-soft" data-trash>Hapus</span></div></div></div>
+    </section>
+    <section class="opt">
+      <b>C. Hapus sebagai tulisan merah</b>
+      <p>Simpan dan Batal sejajar. Hapus jadi tulisan merah di tengah bawah, tidak seperti tombol utama.</p>
+      <div class="sheet" data-form><div class="foot"><div style="display:grid;grid-template-columns:auto 1fr;gap:8px"><span class="btn" style="padding:0 16px">Batal</span><span class="btn save">Simpan</span></div><span class="link" data-trash>Hapus benang ini</span></div></div>
+    </section>
+    <section class="opt">
+      <b>D. Hapus di atas, dekat judul</b>
+      <p>Ikon tempat sampah di pojok kanan atas pop-up. Bawahnya hanya Batal dan Simpan.</p>
+      <div class="sheet" data-form="top"><div class="foot" style="grid-template-columns:auto 1fr"><span class="btn" style="padding:0 16px">Batal</span><span class="btn save">Simpan</span></div></div>
+    </section>
+  </div>
+</div>
+<script>
+  const trash = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 6h5v2h-2v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8H2V6h5V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3zm1 2H6v12h12V8zm-9 3h2v6H9v-6zm4 0h2v6h-2v-6zM9 4v2h6V4H9z"/></svg>';
+  document.querySelectorAll("[data-trash]").forEach((el) => el.insertAdjacentHTML("afterbegin", trash));
+  document.querySelectorAll("[data-form]").forEach((sheet) => {
+    const top = sheet.dataset.form === "top";
+    sheet.insertAdjacentHTML("afterbegin", `
+      <div class="row"><h2>Ubah benang</h2>${top ? `<span class="x" aria-label="Hapus">${trash}</span>` : ""}</div>
+      <div><label>Jenis benang</label><div class="input">Katun susu</div></div>
+      <div><label>Harga per gulung</label><div class="input">15,000</div></div>`);
+  });
+</script>
+</body>
+</html>
