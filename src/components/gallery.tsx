@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { RiImageLine } from "@remixicon/react";
+import { RiExternalLinkLine, RiFileCopyLine, RiImageLine, RiLinkM, RiShareLine } from "@remixicon/react";
 import { EmptyState } from "@/components/empty-state";
-import { ListHeader, matchesSearch } from "@/components/list-parts";
+import { ListHeader, matchesSearch, sheetClass } from "@/components/list-parts";
+import { Button } from "@/components/tremor/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/tremor/dialog";
 import { formatRupiah } from "@/lib/format";
 import { cx, focusRing } from "@/lib/utils";
 
@@ -13,7 +15,8 @@ const tileColors = ["bg-brand-100", "bg-sun-soft", "bg-sage-soft"];
 
 export type GalleryItem = { id: number; name: string; price: number; imageUrl?: string };
 
-export function Gallery({ items }: { items: GalleryItem[] }) {
+/** catalogPath: the owner's public catalog (/k/<name>); missing while the account has no business name. */
+export function Gallery({ items, catalogPath }: { items: GalleryItem[]; catalogPath?: string }) {
   const [search, setSearch] = useState("");
   const shown = items.filter((item) => matchesSearch(item.name, search));
   return (
@@ -25,6 +28,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
         search={search}
         onSearch={items.length ? setSearch : undefined}
         searchLabel="Cari produk"
+        extra={catalogPath && <ShareCatalog path={catalogPath} />}
       />
       {items.length === 0 ? (
         <EmptyState>Belum ada produk.</EmptyState>
@@ -52,6 +56,59 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           ))}
         </div>
       )}
+    </>
+  );
+}
+
+/** Bagikan katalog: the public link, with Salin link and Buka katalog. */
+function ShareCatalog({ path }: { path: string }) {
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        className="border-brand-500 text-brand-600"
+        onClick={() => {
+          setCopied(false);
+          setLink(`${window.location.origin}${path}`);
+        }}
+      >
+        <RiShareLine aria-hidden className="size-4 shrink-0" />
+        Bagikan katalog
+      </Button>
+      <Dialog open={!!link} onOpenChange={(open) => !open && setLink(null)}>
+        <DialogContent className={cx(sheetClass, "gap-4 lg:max-w-md")}>
+          <DialogHeader>
+            <DialogTitle>Bagikan katalog</DialogTitle>
+            <DialogDescription className="text-sm text-muted">
+              Pembeli bisa melihat semua produk dan perkiraan harganya, tanpa masuk akun. Kalau nama usaha diubah di Akun, link ini ikut berubah.
+            </DialogDescription>
+          </DialogHeader>
+          <p className="flex min-w-0 items-center gap-2 rounded-[10px] bg-field px-3 py-2.5 text-[13px] font-bold">
+            <RiLinkM aria-hidden className="size-4 shrink-0" />
+            <span className="truncate">{link?.replace(/^https?:\/\//, "")}</span>
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              className="min-h-11"
+              onClick={() => link && navigator.clipboard.writeText(link).then(() => setCopied(true))}
+            >
+              <RiFileCopyLine aria-hidden className="size-4 shrink-0" />
+              {copied ? "Tersalin" : "Salin link"}
+            </Button>
+            <Button asChild variant="secondary" className="min-h-11">
+              <a href={path} target="_blank" rel="noopener noreferrer">
+                <RiExternalLinkLine aria-hidden className="size-4 shrink-0" />
+                Buka katalog
+              </a>
+            </Button>
+          </div>
+          <span aria-live="polite" className="sr-only">{copied ? "Link tersalin" : ""}</span>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -29,8 +29,8 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
-  // Email links land here before there is a session.
-  if (path === "/auth/callback") return response;
+  // Email links land here before there is a session; catalogs (/k/<name>) are public for everyone.
+  if (path === "/auth/callback" || path.startsWith("/k/")) return response;
   const onSignedOutPage = signedOutPages.includes(path);
   const target = !data?.claims && !onSignedOutPage ? "/login" : data?.claims && onSignedOutPage ? "/" : null;
   if (!target) return response;

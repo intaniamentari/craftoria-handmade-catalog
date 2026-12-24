@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftoria · Desain katalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  /* Design preview only: the public catalog per account. Made-up shop and prices. The app does not use this file. */
+  :root {
+    --rose: #C1446A; --rose-dark: #9e2f52; --brand-100: #fce3e9; --sun-soft: #FAF0CB; --sage-soft: #E6EDDF; --lilac: #EFE7F6;
+    --ink: #3B2A30; --muted: #715F64; --line: #F0DCD9; --field: #F7EFED; --sand: #FBF1E6; --wa: #1f8f4e;
+    --serif: "DM Serif Display", Georgia, serif; --sans: "Nunito Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbf7f6; color: var(--ink); font: 400 15px/1.5 var(--sans); }
+  .wrap { padding: 28px 24px 80px; max-width: 1400px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; }
+  .page-title { font-size: 34px; }
+  .lead { color: var(--muted); margin: 4px 0 8px; max-width: 820px; }
+  .step { margin: 44px 0 14px; display: flex; gap: 12px; align-items: baseline; }
+  .step b { font: 800 13px var(--sans); background: var(--rose); color: #fff; border-radius: 99px; padding: 2px 10px; }
+  .step h2 { font-size: 26px; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .cap { font-weight: 700; margin-bottom: 8px; }
+  .cap small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; max-width: 375px; }
+
+  /* Phone frame */
+  .phone { width: 375px; height: 760px; background: #fff; border: 1px solid var(--line); border-radius: 34px; overflow: hidden; position: relative; }
+  .phone .scroll { height: 100%; overflow: auto; scrollbar-width: none; padding: 18px 16px 30px; }
+  .desk { width: 900px; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .desk .bar { height: 30px; background: var(--field); display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 12px; color: var(--muted); }
+  .desk .bar i { width: 10px; height: 10px; border-radius: 50%; background: #e6cfcb; }
+  .desk .bar span { margin-left: 12px; background: #fff; border-radius: 6px; padding: 1px 10px; }
+  .desk .body { padding: 28px 34px 34px; }
+
+  /* Catalog header */
+  .shop { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 48px; height: 48px; border-radius: 14px; background: #a00a3f; display: grid; place-items: center; flex-shrink: 0; }
+  .mark svg { width: 34px; height: 34px; }
+  .shop h1 { font-size: 26px; line-height: 1.1; }
+  .shop p { margin: 0; color: var(--muted); font-size: 13px; }
+  .hero { margin: 16px 0 14px; border-radius: 22px; background: var(--brand-100); padding: 14px 16px; font-size: 14px; position: relative; overflow: hidden; }
+  .hero b { display: block; font-size: 15px; }
+  .search { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; color: #6b7280; font-size: 15px; margin-bottom: 14px; }
+
+  /* Tiles (same as Galeri) */
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .desk .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tile { border-radius: 24px; padding: 9px 9px 14px; display: flex; flex-direction: column; gap: 1px; cursor: pointer; }
+  .tile .ph { aspect-ratio: 1; border-radius: 17px; background: #fff center/cover; margin-bottom: 9px; display: grid; place-items: center; color: var(--muted); }
+  .tile .nm { font-family: var(--serif); font-size: 18px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .pr { padding: 0 6px; font-size: 13px; font-weight: 800; color: var(--ink); }
+  .tile .pr small { font-weight: 600; color: var(--muted); }
+  .c0 { background: var(--brand-100); } .c1 { background: var(--sun-soft); } .c2 { background: var(--sage-soft); }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+
+  /* Order sheet */
+  .dim { position: absolute; inset: 0; background: rgba(59,42,48,.35); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px 22px; }
+  .grab { width: 40px; height: 5px; border-radius: 9px; background: #e5d6d3; margin: 0 auto 12px; }
+  .sheet h3 { font-family: var(--sans); font-weight: 800; font-size: 18px; }
+  .sheet .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .btns { display: grid; gap: 8px; margin-top: 14px; }
+  .btn { min-height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; border: 1px solid #e5e7eb; background: #fff; color: var(--ink); }
+  .btn.primary { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .btn.wa { background: var(--wa); border-color: var(--wa); color: #fff; }
+  .btn svg { width: 19px; height: 19px; }
+  .tip { display: flex; gap: 8px; font-size: 13px; color: var(--muted); background: var(--field); border-radius: 12px; padding: 9px 11px; margin-top: 10px; }
+  .tip b { color: var(--ink); }
+
+  /* The image that gets downloaded (4:5) */
+  .card45 { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: var(--sand); display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(59,42,48,.12); }
+  .card45 .img { flex: 1; background: center/cover; margin: 5%; margin-bottom: 0; border-radius: 14px; }
+  .card45 .txt { padding: 4% 6% 5%; display: grid; gap: 1px; }
+  .card45 .t-name { font-family: var(--serif); font-size: 1.45em; line-height: 1.1; }
+  .card45 .t-price { font-weight: 800; font-size: 1.15em; color: var(--rose-dark); }
+  .card45 .t-price small { font-weight: 600; font-size: .62em; color: var(--muted); display: block; }
+  .card45 .t-shop { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e5d0c9; display: flex; justify-content: space-between; font-size: .72em; color: var(--muted); font-weight: 700; }
+  .small45 { width: 236px; margin: 0 auto; font-size: 14px; }
+  .big45 { width: 360px; font-size: 22px; }
+
+  /* Pinterest-style: columns, each photo keeps its own shape */
+  .pins { columns: 2; column-gap: 10px; }
+  .desk .pins { columns: 4; column-gap: 16px; }
+  .pin { break-inside: avoid; margin-bottom: 14px; display: block; }
+  .pin img, .pin .nophoto { width: 100%; display: block; border-radius: 18px; }
+  .pin .nophoto { aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--muted); }
+  .pin .nm { font-weight: 700; font-size: 14px; margin: 6px 4px 0; line-height: 1.3; }
+  .pin .pr { font-size: 13px; font-weight: 800; color: var(--rose-dark); margin: 0 4px; }
+  .pin .pr small { color: var(--muted); font-weight: 600; }
+  .pin .wrap-img { position: relative; }
+  .pin .chip { position: absolute; left: 8px; bottom: 8px; background: #fff; border-radius: 99px; padding: 3px 10px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px rgba(59,42,48,.15); }
+  .pin.card { border-radius: 22px; padding: 7px 7px 11px; }
+  .pin.card img, .pin.card .nophoto { border-radius: 15px; }
+  .pin.card .nophoto { background: #fff; }
+  .rec { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--sage-soft); color: #566848; font: 800 12px var(--sans); vertical-align: 2px; }
+  .note { max-width: 420px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; font-size: 14px; }
+  .note h3 { font-family: var(--sans); font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+  .note ul { margin: 0; padding-left: 18px; }
+  .note li { margin: 3px 0; }
+  .link { display: flex; align-items: center; gap: 8px; background: var(--field); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="page-title">Katalog untuk dibagikan</h1>
+  <p class="lead">Setiap akun punya satu link katalog publik. Pembeli melihat semua produk (foto, nama, perkiraan harga), memilih satu, mengunduh gambar pesanan, lalu chat ke WhatsApp pemilik. Akun demo hanya bisa mengunduh gambar.</p>
+
+  <!-- 1. Owner -->
+  <div class="step"><b>1</b><h2>Pemilik: ambil link katalog</h2></div>
+  <div class="row">
+    <div>
+      <div class="cap">Galeri produk, tombol "Bagikan katalog"<small>Tombol baru di samping "Tambah produk". Membuka pop-up dengan link, Salin link dan Buka katalog.</small></div>
+      <div class="phone"><div class="scroll">
+        <h1 style="font-size:28px">Galeri produk</h1>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+          <span class="btn primary" style="min-height:42px;font-size:14px">+ Tambah produk</span>
+          <span class="btn" style="min-height:42px;font-size:14px;border-color:var(--rose);color:var(--rose)" data-i="share">Bagikan katalog</span>
+        </div>
+        <div class="tiles" data-tiles="3"></div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Bagikan katalog</h3>
+          <p class="sub">Pembeli bisa melihat semua produk dan perkiraan harganya, tanpa masuk akun.</p>
+          <div class="link" data-i="link">craftoria-handmade-catalog.vercel.app/k/rajutan-sari</div>
+          <div class="btns" style="grid-template-columns:1fr 1fr">
+            <span class="btn primary" data-i="copy">Salin link</span>
+            <span class="btn" data-i="open">Buka katalog</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Link katalog</h3>
+      <ul>
+        <li>Alamat: <b>/k/nama-usaha</b>, dibuat dari nama usaha (contoh: "Rajutan Sari" → <b>/k/rajutan-sari</b>). Nama usaha sudah unik, jadi link juga unik.</li>
+        <li>Kalau nama usaha diubah di Akun, link ikut berubah (link lama tidak jalan lagi). Pop-up di Akun memberi tahu hal ini.</li>
+        <li>Harga = harga produk yang sudah dihitung (benang + bahan + jam kerja + untung), ditulis sebagai <b>perkiraan</b>.</li>
+        <li>Pembeli tidak melihat benang, bahan, pola, jam kerja, pesanan atau data lain.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. Catalog -->
+  <div class="step"><b>2</b><h2>Pembeli: halaman katalog</h2></div>
+  <div class="row">
+    <div>
+      <div class="cap">HP<small>Nama usaha di atas, kotak pink berisi cara pesan, pencarian, lalu semua produk 2 per baris. Produk tanpa foto tetap tampil dengan ikon.</small></div>
+      <div class="phone"><div class="scroll" data-catalog></div></div>
+    </div>
+    <div>
+      <div class="cap">Desktop<small>Sama, 4 produk per baris.</small></div>
+      <div class="desk"><div class="bar"><i></i><i></i><i></i><span>craftoria-handmade-catalog.vercel.app/k/rajutan-sari</span></div><div class="body" data-catalog="desk"></div></div>
+    </div>
+  </div>
+
+  <!-- 2b. Pinterest options -->
+  <div class="step"><b>2b</b><h2>Opsi tampilan seperti Pinterest</h2></div>
+  <p class="lead">Foto tidak dipotong kotak: tiap foto memakai bentuk aslinya (tegak, kotak, lebar), lalu disusun dalam kolom yang tingginya berbeda-beda. Produk tanpa foto jadi kotak warna pendek.</p>
+  <div class="row">
+    <div>
+      <div class="cap">P1. Foto penuh, teks di bawah <span class="rec">disarankan</span><small>Paling mirip Pinterest: foto besar membulat, nama dan perkiraan harga kecil di bawahnya, tanpa kotak warna.</small></div>
+      <div class="phone"><div class="scroll" data-catalog data-pins="plain"></div></div>
+    </div>
+    <div>
+      <div class="cap">P2. Harga di atas foto<small>Harga jadi label putih di pojok foto, nama di bawah. Harga langsung terlihat saat menggulir.</small></div>
+      <div class="phone"><div class="scroll" data-catalog data-pins="chip"></div></div>
+    </div>
+    <div>
+      <div class="cap">P3. Kartu berwarna<small>Susunan Pinterest, tapi tiap produk di kartu pink / kuning / hijau seperti Galeri.</small></div>
+      <div class="phone"><div class="scroll" data-catalog data-pins="card"></div></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:28px">
+    <div>
+      <div class="cap">P1 di desktop<small>4 kolom.</small></div>
+      <div class="desk"><div class="bar"><i></i><i></i><i></i><span>craftoria-handmade-catalog.vercel.app/k/rajutan-sari</span></div><div class="body" data-catalog="desk" data-pins="plain"></div></div>
+    </div>
+  </div>
+
+  <!-- 3. Order -->
+  <div class="step"><b>3</b><h2>Pembeli: pesan produk</h2></div>
+  <div class="row">
+    <div>
+      <div class="cap">Ketuk produk → pop-up pesan<small>Pratinjau gambar yang akan diunduh, lalu dua tombol: Unduh gambar, dan Chat WhatsApp dengan pesan yang sudah terisi.</small></div>
+      <div class="phone"><div class="scroll" data-catalog></div><div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Pesan Boneka beruang</h3>
+          <p class="sub">Unduh gambarnya, lalu kirim di chat WhatsApp.</p>
+          <div class="small45" data-card="0"></div>
+          <div class="btns">
+            <span class="btn primary" data-i="dl">Unduh gambar</span>
+            <span class="btn wa" data-i="wa">Chat di WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">Gambar yang diunduh (1080 × 1350, PNG)<small>Ukuran pas untuk chat dan story. Foto produk, nama, perkiraan harga, nama usaha dan nomor WhatsApp.</small></div>
+      <div class="big45" data-card="0"></div>
+    </div>
+    <div class="note">
+      <h3>Tombol WhatsApp</h3>
+      <ul>
+        <li>Membuka <b>wa.me/62812xxxxxxx</b> (nomor dari Akun, 08… diubah ke 62…).</li>
+        <li>Pesan sudah terisi: <i>"Halo Rajutan Sari, saya mau pesan Boneka beruang (perkiraan Rp 72.000). Gambarnya saya kirim di sini."</i></li>
+        <li>WhatsApp tidak bisa menerima gambar dari link, jadi pembeli melampirkan gambar yang sudah diunduh sendiri.</li>
+        <li>Di HP yang mendukung, "Unduh gambar" bisa juga membuka menu bagikan (langsung ke WhatsApp). Kalau tidak, gambar tersimpan di galeri/unduhan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. Demo -->
+  <div class="step"><b>4</b><h2>Akun demo</h2></div>
+  <div class="row">
+    <div>
+      <div class="cap">Katalog demo: hanya unduh gambar<small>Ada keterangan bahwa ini katalog contoh. Tidak ada tombol WhatsApp, dan nomor tidak tampil di gambar.</small></div>
+      <div class="phone"><div class="scroll" data-catalog></div><div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Pesan Topi rajut</h3>
+          <p class="sub">Ini katalog contoh, jadi pesanan tidak dikirim ke mana pun.</p>
+          <div class="small45" data-card="2" data-demo></div>
+          <div class="btns"><span class="btn primary" data-i="dl">Unduh gambar</span></div>
+          <div class="tip"><span>Di katalog akun asli, tombol <b>Chat di WhatsApp</b> muncul di sini.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const icons = {
+    dl: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 19h18v2H3v-2zm10-5.83 6.07-6.07 1.42 1.41L12 17 3.51 8.51l1.42-1.41L11 13.17V2h2v11.17z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.25 18.48 8 18.9a8 8 0 1 0-2.9-2.9l.43.75-.65 2.38 2.37-.65zM2 22l1.35-4.96A10 10 0 1 1 6.96 20.65L2 22zm6.39-14.7c.13-.01.27-.01.4 0 .06 0 .11.01.17.02.16.02.33.11.39.25.3.68.59 1.36.87 2.05.06.15.02.35-.1.54-.06.1-.15.23-.26.37-.12.15-.37.42-.37.42s-.1.12-.06.27c.01.06.06.14.11.22l.06.09c.26.44.62.88 1.05 1.3.13.12.25.24.39.36.48.42 1.02.77 1.61 1l.01.01c.08.03.13.05.25.1l.08.03c.03.01.06.02.09.02.13 0 .22-.05.29-.13.81-.98.89-1.05.89-1.05.12-.1.3-.13.47-.06.14.06.29.13.44.2l.85.42c.13.06.27.13.4.2.15.08.27.22.27.38v.06c.01.19.02.47-.05.75-.12.47-.45.87-.88 1.1-.3.16-.62.27-.96.31-.33.04-.66.08-1-.01-.47-.12-.95-.27-1.4-.47a9.04 9.04 0 0 1-3.6-3.02c-.07-.1-.15-.2-.23-.3a5.8 5.8 0 0 1-1.2-3.05c-.01-.46.08-.92.27-1.35.16-.37.34-.53.46-.66.12-.12.28-.18.43-.19z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m13.12 17.02-4.2-2.29a4 4 0 1 1 0-5.46l4.2-2.29a4 4 0 1 1 .96 1.76l-4.2 2.29a4 4 0 0 1 0 1.94l4.2 2.29a4 4 0 1 1-.96 1.76zM6 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm11-6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 6V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3v3c0 .55-.45 1-1 1H4a1 1 0 0 1-1-1V7c0-.55.45-1 1-1h3zM5 8v12h10V8H5zm4-4v2h8v10h2V4H9z"/></svg>',
+    open: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 6v2H5v11h11v-5h2v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6zm11-3v8h-2V6.41l-7.79 7.8-1.42-1.42L17.59 5H13V3h8z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;flex-shrink:0"><path d="m18.36 15.54-1.42-1.42 1.42-1.41a5 5 0 1 0-7.07-7.07L9.88 7.05 8.46 5.64l1.42-1.42a7 7 0 0 1 9.9 9.9l-1.42 1.42zm-2.83 2.83-1.41 1.41a7 7 0 0 1-9.9-9.9l1.42-1.41 1.41 1.41-1.41 1.42a5 5 0 1 0 7.07 7.07l1.42-1.42 1.41 1.42zm-.7-10.61 1.41 1.41-7.07 7.07-1.41-1.41 7.07-7.07z"/></svg>',
+  };
+  document.querySelectorAll("[data-i]").forEach((el) => el.insertAdjacentHTML("afterbegin", icons[el.dataset.i]));
+
+  const yarn = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#fbf1e6"/><g fill="none" stroke="#a00a3f" stroke-width="2.4" stroke-linecap="round"><path d="M12 19c8 2 16 9 20 17"/><path d="M14 30c5-7 12-13 22-14"/><path d="M20 10c1 9 6 18 15 24"/></g></svg>';
+  const products = [
+    { name: "Boneka beruang", price: "Rp 72.000", photo: "sample-photos/boneka-beruang.jpg" },
+    { name: "Gantungan kunci stroberi", price: "Rp 18.000", photo: "sample-photos/gantungan-stroberi.jpg" },
+    { name: "Topi rajut", price: "Rp 95.000", photo: "sample-photos/topi-rajut.jpg" },
+    { name: "Pouch", price: "Rp 45.000" },
+    { name: "Ribbon Lace Coaster", price: "Rp 25.000" },
+    { name: "Pouch Flower", price: "Rp 55.000" },
+  ];
+  const imgIcon = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M2.99 21A1 1 0 0 1 2 20V4c0-.55.45-1 .99-1h18.02c.55 0 .99.45.99 1v16c0 .55-.45 1-.99 1H2.99zM20 15V5H4v14L14 9l6 6zm0 2.83-6-6L6.83 19H20v-1.17zM8 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>';
+  const tile = (p, i) => `<div class="tile c${i % 3}"><div class="ph" style="${p.photo ? `background-image:url(${p.photo})` : ""}">${p.photo ? "" : imgIcon}</div><div class="nm">${p.name}</div><div class="pr"><small>± </small>${p.price}</div></div>`;
+  document.querySelectorAll("[data-tiles]").forEach((el) => (el.innerHTML = products.slice(0, +el.dataset.tiles).map(tile).join("")));
+
+  const catalog = (desk) => `
+    <div class="shop"><div class="mark">${yarn}</div><div><h1>Rajutan Sari</h1><p>Katalog rajutan · ${products.length} produk</p></div></div>
+    <div class="hero"><b>Cara pesan</b>Pilih produk, unduh gambarnya, lalu kirim lewat WhatsApp. Harga adalah perkiraan; harga pasti dikonfirmasi lewat chat.</div>
+    <div class="search" style="${desk ? "max-width:320px" : ""}">Cari produk</div>
+    <div class="tiles">${products.map(tile).join("")}</div>
+    <div class="foot">Dibuat dengan Craftoria</div>`;
+  document.querySelectorAll("[data-catalog]").forEach((el) => (el.innerHTML = catalog(el.dataset.catalog === "desk")));
+
+  // Pinterest options: replace the square tiles with columns of photos in their own shape.
+  const pin = (style) => (p, i) => {
+    const photo = p.photo ? `<img src="${p.photo}" alt="">` : `<div class="nophoto c${i % 3}">${imgIcon}</div>`;
+    const price = `<small>± </small>${p.price}`;
+    if (style === "chip") return `<div class="pin"><div class="wrap-img">${photo}<span class="chip">${p.price}</span></div><div class="nm">${p.name}</div></div>`;
+    if (style === "card") return `<div class="pin card c${i % 3}">${photo}<div class="nm" style="font-family:var(--serif);font-weight:400;font-size:17px">${p.name}</div><div class="pr">${price}</div></div>`;
+    return `<div class="pin">${photo}<div class="nm">${p.name}</div><div class="pr">${price}</div></div>`;
+  };
+  document.querySelectorAll("[data-pins]").forEach((el) => {
+    el.querySelector(".tiles").outerHTML = `<div class="pins">${products.map(pin(el.dataset.pins)).join("")}</div>`;
+  });
+
+  document.querySelectorAll("[data-card]").forEach((el) => {
+    const p = products[+el.dataset.card];
+    el.innerHTML = `<div class="card45"><div class="img" style="background-image:url(${p.photo})"></div><div class="txt">
+      <div class="t-name">${p.name}</div>
+      <div class="t-price"><small>Perkiraan harga</small>${p.price}</div>
+      <div class="t-shop"><span>Rajutan Sari</span><span>${"demo" in el.dataset ? "Katalog contoh" : "WA 0812-3456-7890"}</span></div></div></div>`;
+  });
+</script>
+</body>
+</html>

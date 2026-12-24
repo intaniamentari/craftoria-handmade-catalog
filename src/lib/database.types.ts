@@ -421,6 +421,7 @@ export type Database = {
         Returns: undefined
       }
       app_role: { Args: Record<PropertyKey, never>; Returns: string }
+      public_catalog: { Args: { p_slug: string }; Returns: Json }
       profile_conflicts: {
         Args: { p_business_name: string; p_whatsapp: string }
         Returns: string[]

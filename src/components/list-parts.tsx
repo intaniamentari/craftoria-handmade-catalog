@@ -35,6 +35,7 @@ export function ListHeader({
   search,
   onSearch,
   searchLabel,
+  extra,
 }: {
   title: string;
   addHref: string;
@@ -44,6 +45,8 @@ export function ListHeader({
   search?: string;
   onSearch?: (value: string) => void;
   searchLabel: string;
+  /** Another button beside the add button, e.g. Bagikan katalog. */
+  extra?: React.ReactNode;
 }) {
   return (
     <>
@@ -73,6 +76,7 @@ export function ListHeader({
               </Link>
             </Button>
           )}
+          {extra}
         </div>
       </div>
     </>

@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.43 (ready for coding)
+- **Version:** 1.44 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -126,6 +126,16 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - For anyone who is not an admin the page does not exist (404), and the database functions refuse them (`NOT_ADMIN`).
 - An admin cannot change email, password or role of other accounts here; that stays in the Supabase dashboard.
 
+### F11. Public catalog (`/k/<business-name>`)
+- Every account has one public link, made from the business name: lowercase, every run of other characters becomes "-" ("Rajutan Sari" → `/k/rajutan-sari`). Renaming the business changes the link; the old one then shows "not found". If two names give the same link, the older account's catalog opens.
+- Anyone with the link can open it, signed in or not. It shows the business name, "Katalog rajutan · n produk", a pink "Cara pesan" box, a search box and every product (newest first) with its photo, name and estimated price (the product price from section 3). Products without a photo show a short colored box with an image icon.
+- Layout like Pinterest: photos keep their own shape, placed left to right into columns. Phones: 2 columns, the price as a white label on the photo, the name under it. Desktop: 4 columns, name and "± price" under the photo.
+- Buyers never see yarn, materials, hours, profit, patterns or orders: the database works out the price (`public_catalog`) and only product photos are readable without signing in.
+- Clicking a product opens a pop-up (a sheet from the bottom on phones) with a preview of the order image, made in the browser: 1080 × 1350 PNG with the photo, name, "Perkiraan harga", the price, the business name and "WA 0812-…".
+- **Unduh gambar** saves that image. **Chat di WhatsApp** opens `wa.me/<number>` with the message "Halo <business>, saya mau pesan <product> (perkiraan Rp …). Gambarnya saya kirim di sini." WhatsApp links cannot carry a picture, so the buyer attaches the saved image.
+- Demo account: only **Unduh gambar**; the pop-up says it is a sample catalog, a note says where the WhatsApp button would be, and the image shows "Katalog contoh" instead of a number.
+- The owner gets the link in Galeri produk: **Bagikan katalog** (next to Tambah produk) opens a pop-up with the link, **Salin link** and **Buka katalog** (new tab).
+
 ### Loading screens
 - While a page loads its data, the content area shows a spinner with "Memuat..."; the menu stays usable. This also happens inside a section, e.g. opening an order from the list, a product, or a new-item form.
 - While something is saved or deleted, a loading screen covers the whole page so nothing is clicked twice: every add and edit form, deleting a product, order, yarn, material or shipping service, logging in, signing up, saving the account page, and deleting the account.
@@ -198,6 +208,12 @@ Every flow the app supports, step by step. Messages are shown in Indonesian.
 **Filter orders by status**
 1. Above the order cards: **Semua**, **Menunggu**, **Dikerjakan**, **Dikirim**, **Selesai**, each with how many orders it has. The chosen one is filled pink.
 2. The filter works together with the search box. On mobile the buttons scroll sideways.
+
+**Share the catalog and order from it**
+1. Owner: Galeri produk, **Bagikan katalog**, then **Salin link** and send it (or **Buka katalog** to look first).
+2. Buyer: open the link, search or scroll, click a product.
+3. Wait for the image preview, **Unduh gambar**, then **Chat di WhatsApp**; WhatsApp opens with the message filled in, and the buyer attaches the image.
+4. Demo catalog: steps 1–3 without WhatsApp.
 
 **Delete an order**
 1. Open the order (click its card), **Hapus pesanan** under the fields, then confirm with **Hapus** (or **Batal**).
@@ -428,7 +444,7 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 
 ## 8. Not in version 1
 
-- Public shop, online payment, customer accounts
+- Online shop with cart or payment, customer accounts (the public catalog only shows products and leads to WhatsApp)
 - Order status, invoices, customer notifications
 - Tracking reusable tools
 - More than one photo per product
@@ -500,3 +516,4 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.41 | 2026-12-23 | Phones: income chart drawn at real size with weekly bars for 1 bln; pages no longer scroll sideways (order calendar fits). |
 | 1.42 | 2026-12-23 | Phones: pop-up Hapus is red text under Batal and Simpan; the status filter row on Pesanan has no scroll bar. |
 | 1.43 | 2026-12-23 | "Memuat..." also shows when opening a page inside a section (an order from the list, a product, a new-item form). |
+| 1.44 | 2026-12-24 | F11 public catalog per account (`/k/<name>`): Pinterest layout, order image download, WhatsApp link (not for demo), Bagikan katalog in Galeri. |
