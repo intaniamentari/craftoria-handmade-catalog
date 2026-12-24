@@ -104,12 +104,12 @@ function Pin({ product, priceOnPhoto, onPick }: { product: CatalogProduct; price
 
 /** Pop-up for one product: a preview of the image to download, Unduh gambar, and (not for the demo account) Chat di WhatsApp. */
 function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProduct | null; shop: string; whatsapp: string | null; onClose: () => void }) {
-  const [image, setImage] = useState<{ id: number; url: string } | { id: number; failed: true } | null>(null);
+  const [image, setImage] = useState<{ id: number; url: string; blob: Blob } | { id: number; failed: true } | null>(null);
   useEffect(() => {
     if (!product) return;
     let url = "";
     orderImage(product, shop, whatsapp ? `WA ${formatWhatsapp(whatsapp)}` : "Katalog contoh").then(
-      (blob) => setImage({ id: product.id, url: (url = URL.createObjectURL(blob)) }),
+      (blob) => setImage({ id: product.id, blob, url: (url = URL.createObjectURL(blob)) }),
       () => setImage({ id: product.id, failed: true }),
     );
     return () => URL.revokeObjectURL(url);
@@ -136,13 +136,14 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
                 </span>
               )}
             </div>
+            {ready && "url" in ready && (
+              <p className="-mt-2 text-center text-xs text-muted">Kalau gambar tidak tersimpan, tekan lama gambar di atas, lalu pilih Simpan gambar.</p>
+            )}
             <div className="grid gap-2">
               {ready && "url" in ready ? (
-                <Button asChild className="min-h-11">
-                  <a href={ready.url} download={`${catalogSlug(product.name) || "pesanan"}.png`}>
-                    <RiDownloadLine aria-hidden className="size-5 shrink-0" />
-                    Unduh gambar
-                  </a>
+                <Button type="button" className="min-h-11" onClick={() => saveImage(ready.blob, `${catalogSlug(product.name) || "pesanan"}.jpg`)}>
+                  <RiDownloadLine aria-hidden className="size-5 shrink-0" />
+                  Unduh gambar
                 </Button>
               ) : (
                 <Button disabled className="min-h-11">
@@ -174,6 +175,29 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
   );
 }
 
+/**
+ * Phones: the share menu (Simpan gambar, or straight to WhatsApp), because iPhone Safari and in-app browsers
+ * (WhatsApp, Instagram) often ignore a download link. Computers, or phones without file sharing: a normal download.
+ */
+async function saveImage(blob: Blob, name: string) {
+  const file = new File([blob], name, { type: blob.type });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (error) {
+      if ((error as Error).name === "AbortError") return; // the buyer closed the menu
+    }
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new window.Image();
@@ -191,7 +215,7 @@ function fit(context: CanvasRenderingContext2D, text: string, width: number) {
   return `${cut.trimEnd()}…`;
 }
 
-/** The order image, 1080 × 1350 PNG: photo, name, estimated price, business name and contact. */
+/** The order image, 1080 × 1350 JPEG (about 5 times smaller than PNG, quicker on phones): photo, name, estimated price, business name and contact. */
 async function orderImage(product: CatalogProduct, shop: string, contact: string) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -246,5 +270,5 @@ async function orderImage(product: CatalogProduct, shop: string, contact: string
   context.textAlign = "left";
   context.fillText(fit(context, shop, width - contactWidth - 40), left, 1272);
 
-  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/png"));
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/jpeg", 0.9));
 }

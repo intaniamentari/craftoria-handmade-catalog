@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.45 (ready for coding)
+- **Version:** 1.46 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -132,8 +132,8 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - Anyone with the link can open it, signed in or not. It shows the business name, "Katalog rajutan · n produk", a pink "Cara pesan" box, a search box and every product (newest first) with its photo, name and estimated price (the product price from section 3). Products without a photo show a short colored box with an image icon.
 - Layout like Pinterest: photos keep their own shape, placed left to right into columns. Phones: 2 columns, the price as a white label on the photo, the name under it. Desktop: 4 columns, name and "± price" under the photo.
 - Buyers never see yarn, materials, hours, profit, patterns or orders: the database works out the price (`public_catalog`) and only product photos are readable without signing in.
-- Clicking a product opens a pop-up (a sheet from the bottom on phones) with a preview of the order image, made in the browser: 1080 × 1350 PNG with the photo, name, "Perkiraan harga", the price, the business name and "WA 0812-…".
-- **Unduh gambar** saves that image. **Chat di WhatsApp** opens `wa.me/<number>` with the message "Halo <business>, saya mau pesan <product> (perkiraan Rp …). Gambarnya saya kirim di sini." WhatsApp links cannot carry a picture, so the buyer attaches the saved image.
+- Clicking a product opens a pop-up (a sheet from the bottom on phones) with a preview of the order image, made in the browser: 1080 × 1350 JPEG (about 250 KB) with the photo, name, "Perkiraan harga", the price, the business name and "WA 0812-…".
+- **Unduh gambar** saves that image. On phones it opens the phone's share menu (Simpan gambar, or straight to WhatsApp), because iPhone Safari and in-app browsers often ignore a download link; computers download the file. Under the preview: "Kalau gambar tidak tersimpan, tekan lama gambar di atas, lalu pilih Simpan gambar." **Chat di WhatsApp** opens `wa.me/<number>` with the message "Halo <business>, saya mau pesan <product> (perkiraan Rp …). Gambarnya saya kirim di sini." WhatsApp links cannot carry a picture, so the buyer attaches the saved image.
 - Demo account: only **Unduh gambar**; the pop-up says it is a sample catalog, a note says where the WhatsApp button would be, and the image shows "Katalog contoh" instead of a number.
 - The owner gets the link in Galeri produk: **Bagikan katalog** (next to Tambah produk) opens a pop-up with the link, **Salin link** and **Buka katalog** (new tab).
 
@@ -523,3 +523,4 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.43 | 2026-12-23 | "Memuat..." also shows when opening a page inside a section (an order from the list, a product, a new-item form). |
 | 1.44 | 2026-12-24 | F11 public catalog per account (`/k/<name>`): Pinterest layout, order image download, WhatsApp link (not for demo), Bagikan katalog in Galeri. |
 | 1.45 | 2026-12-24 | Sign in again 12 hours after signing in; security headers on every page; catalog photo check moved to the private schema. |
+| 1.46 | 2026-12-24 | Catalog Unduh gambar: share menu on phones, JPEG instead of PNG, long-press hint. |
