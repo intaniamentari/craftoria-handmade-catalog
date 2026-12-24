@@ -1,5 +1,14 @@
 export const PASSWORD_MIN = 8;
 
+/** Hours after signing in before the app asks for the password again, however active the user is. */
+export const SESSION_HOURS = 12;
+
+/** True when the last sign-in (the newest amr timestamp in the login token, in seconds) is older than SESSION_HOURS. */
+export function signInExpired(amr: unknown, nowSeconds: number) {
+  const times = Array.isArray(amr) ? amr.flatMap((entry) => (typeof entry?.timestamp === "number" ? [entry.timestamp] : [])) : [];
+  return times.length > 0 && nowSeconds - Math.max(...times) > SESSION_HOURS * 60 * 60;
+}
+
 /** "0812-3456-7890", "+62 812 3456 7890" and "812..." all become "6281234567890". */
 export function normalizeWhatsapp(raw: string) {
   const digits = raw.replace(/\D/g, "");

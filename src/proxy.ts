@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { signInExpired } from "@/lib/account";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 /** Pages for signed-out visitors; signed-in users are sent from them to the dashboard. */
@@ -32,7 +33,16 @@ export async function proxy(request: NextRequest) {
   // Email links land here before there is a session; catalogs (/k/<name>) are public for everyone.
   if (path === "/auth/callback" || path.startsWith("/k/")) return response;
   const onSignedOutPage = signedOutPages.includes(path);
-  const target = !data?.claims && !onSignedOutPage ? "/login" : data?.claims && onSignedOutPage ? "/" : null;
+  let claims = data?.claims;
+  let target: string | null = null;
+  // Time limit: SESSION_HOURS after signing in, the session ends and /login says why.
+  if (claims && signInExpired(claims.amr, Date.now() / 1000)) {
+    // local: only this browser; the shared demo account stays signed in elsewhere.
+    await supabase.auth.signOut({ scope: "local" });
+    claims = undefined;
+    target = "/login?akun=sesi-habis";
+  }
+  target ??= !claims && !onSignedOutPage ? "/login" : claims && onSignedOutPage ? "/" : null;
   if (!target) return response;
 
   const redirect = NextResponse.redirect(new URL(target, request.url));

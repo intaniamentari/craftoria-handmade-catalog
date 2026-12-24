@@ -8,6 +8,7 @@ const notices: Record<string, { variant: "success" | "error"; title: string }> =
   dihapus: { variant: "success", title: "Akun dan semua data Anda sudah dihapus." },
   dibuat: { variant: "success", title: "Akun sudah dibuat. Silakan masuk." },
   "cek-email": { variant: "success", title: "Akun sudah dibuat. Buka tautan konfirmasi di email Anda, lalu masuk." },
+  "sesi-habis": { variant: "error", title: "Sesi Anda sudah berakhir. Silakan masuk lagi." },
   gagal: { variant: "error", title: "Tautan tidak berlaku atau sudah dipakai. Masuk, atau daftar lagi." },
 };
 

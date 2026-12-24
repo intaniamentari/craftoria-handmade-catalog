@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.44 (ready for coding)
+- **Version:** 1.45 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -19,6 +19,7 @@ This is a private management tool for a crafting business. It is not a website f
 
 ### F1. Login, sign-up and demo
 - `/login`: email and password login with empty fields. Every page except login, sign-up and demo requires it.
+- **Time limit:** 12 hours after signing in (`SESSION_HOURS`), the next page opens `/login` with "Sesi Anda sudah berakhir. Silakan masuk lagi.", however active the user was. It counts from the sign-in time in the login token and signs out only that browser, so other people on the shared demo account stay signed in. The public catalog (F11) is not affected.
 - Several users. Each user sees and changes only their own yarn, materials, shipping services, products, orders and files.
 - `/daftar` (sign-up): business name, WhatsApp number, email, password (at least 8 characters, typed twice). Business name (any letter case), WhatsApp number and email must not be used by another account. When email confirmation is on in Supabase, the user opens the link in the email first; the link comes back to `/auth/callback`.
 - `/demo`: shows the demo email (read-only, `DEMO_EMAIL`, default demo@craftoria.test) and one **Masuk sebagai demo** button. There is no password field: the server signs in with `DEMO_PASSWORD`, so the password never reaches the browser. Links: **Daftar akun** and **Masuk dengan akun**. If `DEMO_PASSWORD` is not set, the button shows "Demo sedang tidak bisa dipakai." While signed in with the demo role, a bar on every page offers **Daftar** (sign out and go to sign-up) and **Keluar** (sign out).
@@ -433,6 +434,10 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 - Server settings (`.env.local` locally, Vercel > Settings > Environment Variables live): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DEMO_PASSWORD`, and optionally `DEMO_EMAIL` (default demo@craftoria.test). `.env.example` lists them without values. The Supabase URL and publishable key are public values (the browser receives them anyway), so `src/lib/supabase/env.ts` holds the craftoria project's values as fallbacks: a deploy works without them, and settings on the host override them. `DEMO_PASSWORD` is secret and has no fallback; on Vercel it is added as a Secret variable.
 - Changing the password or deleting the account asks for the current password again.
 - The role is read only from `app_metadata`, never from `user_metadata`, which users can edit themselves.
+- Files are private, except product photos: anyone may open those (F11 catalog). Patterns and other files need the owner's session. The check function for this lives in the `private` schema, which the API does not expose.
+- The public catalog function returns only the business name, WhatsApp (not for demo) and product name, photo and price; costs are worked out in the database.
+- Every page sends security headers: no framing by other sites (`X-Frame-Options: DENY`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS for 2 years, camera/microphone/location off; `X-Powered-By` is not sent.
+- Owner task: turn on leaked password protection in the Supabase dashboard (Authentication > Providers > Email), so passwords found in data leaks are refused.
 - File types are checked four times: by the file picker, by FilePond, by the upload code and by the storage bucket.
 
 ## 7. Working rules
@@ -517,3 +522,4 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.42 | 2026-12-23 | Phones: pop-up Hapus is red text under Batal and Simpan; the status filter row on Pesanan has no scroll bar. |
 | 1.43 | 2026-12-23 | "Memuat..." also shows when opening a page inside a section (an order from the list, a product, a new-item form). |
 | 1.44 | 2026-12-24 | F11 public catalog per account (`/k/<name>`): Pinterest layout, order image download, WhatsApp link (not for demo), Bagikan katalog in Galeri. |
+| 1.45 | 2026-12-24 | Sign in again 12 hours after signing in; security headers on every page; catalog photo check moved to the private schema. |
