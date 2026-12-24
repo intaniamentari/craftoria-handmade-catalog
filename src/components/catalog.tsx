@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { RiDownloadLine, RiImageLine, RiShareLine, RiWhatsappLine } from "@remixicon/react";
 import { EmptyState } from "@/components/empty-state";
 import { matchesSearch, sheetClass } from "@/components/list-parts";
@@ -9,7 +10,6 @@ import { YarnBall } from "@/components/logo";
 import { Button } from "@/components/tremor/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/tremor/dialog";
 import { Input } from "@/components/tremor/input";
-import { formatWhatsapp } from "@/lib/account";
 import { catalogSlug, toColumns, whatsappLink } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
 import { cx, focusRing } from "@/lib/utils";
@@ -104,17 +104,10 @@ function Pin({ product, priceOnPhoto, onPick }: { product: CatalogProduct; price
 
 /** Pop-up for one product: a preview of the image to download, Unduh gambar, and (not for the demo account) Chat di WhatsApp. */
 function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProduct | null; shop: string; whatsapp: string | null; onClose: () => void }) {
-  const [image, setImage] = useState<{ id: number; url: string; blob: Blob } | { id: number; failed: true } | null>(null);
-  useEffect(() => {
-    if (!product) return;
-    let url = "";
-    orderImage(product, shop, whatsapp ? `WA ${formatWhatsapp(whatsapp)}` : "Katalog contoh").then(
-      (blob) => setImage({ id: product.id, blob, url: (url = URL.createObjectURL(blob)) }),
-      () => setImage({ id: product.id, failed: true }),
-    );
-    return () => URL.revokeObjectURL(url);
-  }, [product, shop, whatsapp]);
-  const ready = product && image?.id === product.id ? image : null;
+  const pathname = usePathname();
+  const [status, setStatus] = useState<{ id: number; ok: boolean; blob?: Blob } | null>(null);
+  const src = product && `${pathname}/gambar/${product.id}`;
+  const ready = product && status?.id === product.id ? status : null;
   return (
     <Dialog open={!!product} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={cx(sheetClass, "gap-4 lg:max-w-md")}>
@@ -127,29 +120,39 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
               </DialogDescription>
             </DialogHeader>
             <div className="mx-auto grid aspect-[4/5] w-full max-w-60 place-items-center overflow-hidden rounded-[18px] bg-sand shadow-[0_6px_18px_rgba(59,42,48,.12)]">
-              {ready && "url" in ready ? (
-                // eslint-disable-next-line @next/next/no-img-element -- a blob: URL made in the browser
-                <img src={ready.url} alt={`Gambar pesanan ${product.name}`} className="size-full" />
-              ) : (
-                <span role="status" className="px-4 text-center text-sm text-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element -- made by the server route, not a static asset */}
+              <img
+                key={src}
+                src={src!}
+                alt={`Gambar pesanan ${product.name}`}
+                className={cx("col-start-1 row-start-1 size-full", !ready?.ok && "invisible")}
+                onLoad={() => {
+                  setStatus({ id: product.id, ok: true });
+                  // Ready before the tap: iPhone only opens the share menu straight from the tap.
+                  fetch(src!).then((response) => response.blob()).then((blob) => setStatus((now) => (now?.id === product.id ? { ...now, blob } : now)), () => {});
+                }}
+                onError={() => setStatus({ id: product.id, ok: false })}
+              />
+              {!ready?.ok && (
+                <span role="status" className="col-start-1 row-start-1 px-4 text-center text-sm text-muted">
                   {ready ? "Gambar belum bisa dibuat. Coba tutup dan buka lagi." : "Membuat gambar..."}
                 </span>
               )}
             </div>
-            {ready && "url" in ready && (
+            {ready?.ok && (
               <p className="-mt-2 text-center text-xs text-muted">Kalau gambar tidak tersimpan, tekan lama gambar di atas, lalu pilih Simpan gambar.</p>
             )}
             <div className="grid gap-2">
-              {ready && "url" in ready ? (
+              {ready?.ok ? (
                 <>
                   <Button asChild className="min-h-11">
-                    <a href={ready.url} download={fileName(product.name)}>
+                    <a href={src!} download={fileName(product.name)}>
                       <RiDownloadLine aria-hidden className="size-5 shrink-0" />
                       Unduh gambar
                     </a>
                   </Button>
-                  {canShare(ready.blob, product.name) && (
-                    <Button type="button" variant="secondary" className="min-h-11" onClick={() => shareImage(ready.blob, product.name)}>
+                  {ready.blob && canShare() && (
+                    <Button type="button" variant="secondary" className="min-h-11" onClick={() => shareImage(ready.blob!, product.name)}>
                       <RiShareLine aria-hidden className="size-5 shrink-0" />
                       Simpan ke galeri atau bagikan
                     </Button>
@@ -186,97 +189,11 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
 }
 
 const fileName = (name: string) => `${catalogSlug(name) || "pesanan"}.jpg`;
-const imageFile = (blob: Blob, name: string) => new File([blob], fileName(name), { type: blob.type });
 
 /** Phones with file sharing (iPhone, Android): the share menu saves to the photo gallery or sends straight to WhatsApp. */
-const canShare = (blob: Blob, name: string) => matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [imageFile(blob, name)] });
+const canShare = () =>
+  matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [new File([], "a.png", { type: "image/png" })] });
 
 function shareImage(blob: Blob, name: string) {
-  navigator.share({ files: [imageFile(blob, name)] }).catch(() => {}); // closing the menu is not an error
-}
-
-/**
- * Fetches the photo fresh (no cache), so a copy the grid already loaded without CORS
- * cannot block the canvas (Safari); the canvas then reads a same-origin blob: URL.
- */
-async function loadImage(src: string) {
-  const response = await fetch(src, { cache: "no-store" });
-  if (!response.ok) throw new Error(`photo ${response.status}`);
-  const url = URL.createObjectURL(await response.blob());
-  try {
-    return await new Promise<HTMLImageElement>((resolve, reject) => {
-      const image = new window.Image();
-      image.onload = () => resolve(image);
-      image.onerror = reject;
-      image.src = url;
-    });
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 60_000); // after the canvas has drawn it
-  }
-}
-
-/** Cuts text with "…" so it fits `width`. */
-function fit(context: CanvasRenderingContext2D, text: string, width: number) {
-  if (context.measureText(text).width <= width) return text;
-  let cut = text;
-  while (cut && context.measureText(`${cut}…`).width > width) cut = cut.slice(0, -1);
-  return `${cut.trimEnd()}…`;
-}
-
-/** The order image, 1080 × 1350 JPEG (about 5 times smaller than PNG, quicker on phones): photo, name, estimated price, business name and contact. */
-async function orderImage(product: CatalogProduct, shop: string, contact: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const context = canvas.getContext("2d")!;
-  const css = getComputedStyle(document.documentElement);
-  const serif = css.getPropertyValue("--font-dm-serif").trim() || "Georgia, serif";
-  const sans = css.getPropertyValue("--font-nunito").trim() || "sans-serif";
-  await Promise.all([document.fonts.load(`72px ${serif}`), document.fonts.load(`800 64px ${sans}`), document.fonts.load(`700 32px ${sans}`)]);
-
-  context.fillStyle = "#fbf1e6";
-  context.fillRect(0, 0, 1080, 1350);
-  const box = { x: 54, y: 54, w: 972, h: 880 };
-  context.save();
-  context.beginPath();
-  context.roundRect(box.x, box.y, box.w, box.h, 40);
-  context.clip();
-  context.fillStyle = "#fce3e9";
-  context.fillRect(box.x, box.y, box.w, box.h);
-  if (product.imageUrl) {
-    const photo = await loadImage(product.imageUrl);
-    // Fill the box like object-fit: cover.
-    const scale = Math.max(box.w / photo.width, box.h / photo.height);
-    const [w, h] = [photo.width * scale, photo.height * scale];
-    context.drawImage(photo, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
-  }
-  context.restore();
-
-  const left = 64;
-  const width = 1080 - left * 2;
-  context.fillStyle = "#3b2a30";
-  context.font = `72px ${serif}`;
-  context.fillText(fit(context, product.name, width), left, 1030);
-  context.fillStyle = "#715f64";
-  context.font = `700 32px ${sans}`;
-  context.fillText("Perkiraan harga", left, 1090);
-  context.fillStyle = "#9e2f52";
-  context.font = `800 64px ${sans}`;
-  context.fillText(formatRupiah(product.price), left, 1160);
-  context.strokeStyle = "#e5d0c9";
-  context.lineWidth = 3;
-  context.setLineDash([10, 10]);
-  context.beginPath();
-  context.moveTo(left, 1212);
-  context.lineTo(1080 - left, 1212);
-  context.stroke();
-  context.fillStyle = "#715f64";
-  context.font = `700 32px ${sans}`;
-  context.textAlign = "right";
-  context.fillText(contact, 1080 - left, 1272);
-  const contactWidth = context.measureText(contact).width;
-  context.textAlign = "left";
-  context.fillText(fit(context, shop, width - contactWidth - 40), left, 1272);
-
-  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/jpeg", 0.9));
+  navigator.share({ files: [new File([blob], fileName(name), { type: blob.type })] }).catch(() => {}); // closing the menu is not an error
 }

@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.47 (ready for coding)
+- **Version:** 1.48 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -132,8 +132,8 @@ Forms mark optional fields with "(opsional)". Every other field is required, and
 - Anyone with the link can open it, signed in or not. It shows the business name, "Katalog rajutan · n produk", a pink "Cara pesan" box, a search box and every product (newest first) with its photo, name and estimated price (the product price from section 3). Products without a photo show a short colored box with an image icon.
 - Layout like Pinterest: photos keep their own shape, placed left to right into columns. Phones: 2 columns, the price as a white label on the photo, the name under it. Desktop: 4 columns, name and "± price" under the photo.
 - Buyers never see yarn, materials, hours, profit, patterns or orders: the database works out the price (`public_catalog`) and only product photos are readable without signing in.
-- Clicking a product opens a pop-up (a sheet from the bottom on phones) with a preview of the order image, made in the browser: 1080 × 1350 JPEG (about 250 KB) with the photo, name, "Perkiraan harga", the price, the business name and "WA 0812-…".
-- **Unduh gambar** downloads that image (.jpg) on every device. On phones that can share files, a second button **Simpan ke galeri atau bagikan** opens the phone's share menu (save to the photo gallery, or send straight to WhatsApp). The image is made from a fresh copy of the photo, so a cached copy cannot block it (Safari). Under the preview: "Kalau gambar tidak tersimpan, tekan lama gambar di atas, lalu pilih Simpan gambar." **Chat di WhatsApp** opens `wa.me/<number>` with the message "Halo <business>, saya mau pesan <product> (perkiraan Rp …). Gambarnya saya kirim di sini." WhatsApp links cannot carry a picture, so the buyer attaches the saved image.
+- Clicking a product opens a pop-up (a sheet from the bottom on phones) with a preview of the order image, made on the server (`/k/<slug>/gambar/<product id>`, Next.js ImageResponse, then JPEG, about 180 KB; cached 5 minutes) so it looks and works the same in every phone browser: 1080 × 1350 with the photo, name, "Perkiraan harga", the price, the business name and "WA 0812-…".
+- **Unduh gambar** downloads that image (.jpg) on every device. On phones that can share files, a second button **Simpan ke galeri atau bagikan** opens the phone's share menu (save to the photo gallery, or send straight to WhatsApp). Under the preview: "Kalau gambar tidak tersimpan, tekan lama gambar di atas, lalu pilih Simpan gambar." **Chat di WhatsApp** opens `wa.me/<number>` with the message "Halo <business>, saya mau pesan <product> (perkiraan Rp …). Gambarnya saya kirim di sini." WhatsApp links cannot carry a picture, so the buyer attaches the saved image.
 - Demo account: only **Unduh gambar**; the pop-up says it is a sample catalog, a note says where the WhatsApp button would be, and the image shows "Katalog contoh" instead of a number.
 - The owner gets the link in Galeri produk: **Bagikan katalog** (next to Tambah produk) opens a pop-up with the link, **Salin link** and **Buka katalog** (new tab).
 
@@ -525,3 +525,4 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.45 | 2026-12-24 | Sign in again 12 hours after signing in; security headers on every page; catalog photo check moved to the private schema. |
 | 1.46 | 2026-12-24 | Catalog Unduh gambar: share menu on phones, JPEG instead of PNG, long-press hint. |
 | 1.47 | 2026-12-24 | Catalog: Unduh gambar is a plain download again, share is its own button; order image uses a fresh photo copy. |
+| 1.48 | 2026-12-24 | Catalog order image is made on the server (it failed in phone browsers when made in the browser). |
