@@ -14,6 +14,7 @@ import { Textarea } from "@/components/tremor/textarea";
 import { priceBreakdown } from "@/lib/calc";
 import { formatRupiah } from "@/lib/format";
 import { productFields } from "@/lib/products";
+import { MAX_MB } from "@/lib/supabase/client";
 
 type Row = { id: string; amount: string };
 // FilePond needs the browser, so it is loaded there only.
@@ -165,7 +166,7 @@ export function ProductForm({
           onChange={(done) => setNewPhoto(done[0]?.path ?? "")}
           onBusyChange={(busy) => setUploading((old) => ({ ...old, photo: busy }))}
         />
-        <p className="text-xs text-gray-500">JPEG, PNG atau WebP, maksimal 10 MB. Foto besar otomatis diperkecil.</p>
+        <p className="text-xs text-gray-500">JPEG, PNG atau WebP, maksimal {MAX_MB.photo} MB. Foto besar otomatis diperkecil.</p>
         <FieldError id="image-error" error={state.errors?.image} />
       </fieldset>
 
@@ -358,7 +359,7 @@ export function ProductForm({
             </Button>
           )}
         </div>
-        <p className="text-xs text-gray-500">File: JPEG, PNG, WebP atau PDF, maksimal 10 MB. Bisa pilih beberapa sekaligus.</p>
+        <p className="text-xs text-gray-500">File: JPEG, PNG, WebP atau PDF, maksimal {MAX_MB.pattern} MB per file. Bisa pilih beberapa sekaligus.</p>
         <FieldError id="patterns-error" error={state.errors?.patterns} />
       </fieldset>
     </FormShell>

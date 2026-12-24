@@ -10,7 +10,7 @@ import FilePondPluginImageTransform from "filepond-plugin-image-transform";
 import { useRef } from "react";
 import { FilePond, registerPlugin } from "react-filepond";
 import { FileStatus } from "filepond";
-import { createClient, uploadFile } from "@/lib/supabase/client";
+import { createClient, MAX_MB, uploadFile } from "@/lib/supabase/client";
 
 registerPlugin(
   FilePondPluginFileValidateType,
@@ -65,7 +65,7 @@ export function FileDrop({
         allowMultiple={!photo}
         maxFiles={photo ? 1 : null}
         acceptedFileTypes={photo ? PHOTO_TYPES : [...PHOTO_TYPES, "application/pdf"]}
-        maxFileSize="10MB"
+        maxFileSize={`${photo ? MAX_MB.photo : MAX_MB.pattern}MB`}
         allowImageResize={photo}
         allowImageTransform={photo}
         imageResizeTargetWidth={MAX_PHOTO_SIDE}

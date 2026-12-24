@@ -4,7 +4,7 @@ Personal craft management: yarn and material prices, crochet products, selling p
 
 This is a private management tool for a crafting business. It is not a website for selling paintings, and customers do not use it.
 
-- **Version:** 1.48 (ready for coding)
+- **Version:** 1.49 (ready for coding)
 - **Date:** 2026-12-22
 - **Users:** several crafters, each with their own separate data. There is no public storefront. Crafters sign up themselves; visitors can try a shared demo account.
 
@@ -428,7 +428,7 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 - Row Level Security on every table: users read and write only their own rows. A product, order or usage row can only point to yarn, materials, products and shipping of the same user.
 - Files are in a private bucket, in a folder named after the user id (`<user id>/<file>`), and shown through temporary links. Users can reach only their own folder.
 - Validate all form input on the server.
-- Files go directly from the browser to Supabase, so file limits are set on the storage bucket: JPEG, PNG, WebP and PDF only, up to 10 MB each. The product photo must be an image, not a PDF.
+- Files go directly from the browser to Supabase, so file limits are set on the storage bucket: JPEG, PNG, WebP and PDF only. Product photo: up to 10 MB when picked (then shrunk to a few hundred KB). Pattern files: up to 5 MB each, checked by FilePond and the upload code (`MAX_MB` in `src/lib/supabase/client.ts`); the bucket itself allows 10 MB. The product photo must be an image, not a PDF.
 - Pattern text is shown as plain text, so nothing in it can run as code. Accept only `http` and `https` links.
 - Secret keys live in environment variables, never in the code. The demo password is a server setting (`DEMO_PASSWORD`) and is never sent to the browser: `/demo` signs in on the server.
 - Server settings (`.env.local` locally, Vercel > Settings > Environment Variables live): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DEMO_PASSWORD`, and optionally `DEMO_EMAIL` (default demo@craftoria.test). `.env.example` lists them without values. The Supabase URL and publishable key are public values (the browser receives them anyway), so `src/lib/supabase/env.ts` holds the craftoria project's values as fallbacks: a deploy works without them, and settings on the host override them. `DEMO_PASSWORD` is secret and has no fallback; on Vercel it is added as a Secret variable.
@@ -526,3 +526,4 @@ The accent is a full scale (`brand-50` to `brand-950`) around Rose `#C1446A` (10
 | 1.46 | 2026-12-24 | Catalog Unduh gambar: share menu on phones, JPEG instead of PNG, long-press hint. |
 | 1.47 | 2026-12-24 | Catalog: Unduh gambar is a plain download again, share is its own button; order image uses a fresh photo copy. |
 | 1.48 | 2026-12-24 | Catalog order image is made on the server (it failed in phone browsers when made in the browser). |
+| 1.49 | 2026-12-24 | Pattern files up to 5 MB each (product photos stay at 10 MB). |
