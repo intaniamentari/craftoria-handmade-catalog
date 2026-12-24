@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { RiDownloadLine, RiImageLine, RiWhatsappLine } from "@remixicon/react";
+import { RiDownloadLine, RiImageLine, RiShareLine, RiWhatsappLine } from "@remixicon/react";
 import { EmptyState } from "@/components/empty-state";
 import { matchesSearch, sheetClass } from "@/components/list-parts";
 import { YarnBall } from "@/components/logo";
@@ -141,10 +141,20 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
             )}
             <div className="grid gap-2">
               {ready && "url" in ready ? (
-                <Button type="button" className="min-h-11" onClick={() => saveImage(ready.blob, `${catalogSlug(product.name) || "pesanan"}.jpg`)}>
-                  <RiDownloadLine aria-hidden className="size-5 shrink-0" />
-                  Unduh gambar
-                </Button>
+                <>
+                  <Button asChild className="min-h-11">
+                    <a href={ready.url} download={fileName(product.name)}>
+                      <RiDownloadLine aria-hidden className="size-5 shrink-0" />
+                      Unduh gambar
+                    </a>
+                  </Button>
+                  {canShare(ready.blob, product.name) && (
+                    <Button type="button" variant="secondary" className="min-h-11" onClick={() => shareImage(ready.blob, product.name)}>
+                      <RiShareLine aria-hidden className="size-5 shrink-0" />
+                      Simpan ke galeri atau bagikan
+                    </Button>
+                  )}
+                </>
               ) : (
                 <Button disabled className="min-h-11">
                   <RiDownloadLine aria-hidden className="size-5 shrink-0" />
@@ -175,37 +185,35 @@ function OrderSheet({ product, shop, whatsapp, onClose }: { product: CatalogProd
   );
 }
 
-/**
- * Phones: the share menu (Simpan gambar, or straight to WhatsApp), because iPhone Safari and in-app browsers
- * (WhatsApp, Instagram) often ignore a download link. Computers, or phones without file sharing: a normal download.
- */
-async function saveImage(blob: Blob, name: string) {
-  const file = new File([blob], name, { type: blob.type });
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return;
-    } catch (error) {
-      if ((error as Error).name === "AbortError") return; // the buyer closed the menu
-    }
-  }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+const fileName = (name: string) => `${catalogSlug(name) || "pesanan"}.jpg`;
+const imageFile = (blob: Blob, name: string) => new File([blob], fileName(name), { type: blob.type });
+
+/** Phones with file sharing (iPhone, Android): the share menu saves to the photo gallery or sends straight to WhatsApp. */
+const canShare = (blob: Blob, name: string) => matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [imageFile(blob, name)] });
+
+function shareImage(blob: Blob, name: string) {
+  navigator.share({ files: [imageFile(blob, name)] }).catch(() => {}); // closing the menu is not an error
 }
 
-const loadImage = (src: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new window.Image();
-    image.crossOrigin = "anonymous"; // the storage link allows this, so the canvas can still be saved
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
+/**
+ * Fetches the photo fresh (no cache), so a copy the grid already loaded without CORS
+ * cannot block the canvas (Safari); the canvas then reads a same-origin blob: URL.
+ */
+async function loadImage(src: string) {
+  const response = await fetch(src, { cache: "no-store" });
+  if (!response.ok) throw new Error(`photo ${response.status}`);
+  const url = URL.createObjectURL(await response.blob());
+  try {
+    return await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new window.Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = url;
+    });
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 60_000); // after the canvas has drawn it
+  }
+}
 
 /** Cuts text with "…" so it fits `width`. */
 function fit(context: CanvasRenderingContext2D, text: string, width: number) {
